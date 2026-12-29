@@ -158,7 +158,7 @@ export const PageSkeleton = () => (
 export const EmptyState = ({ title, children }) => (
   <div className="animate-fade py-10 text-center">
     <p className="display mx-auto mb-1 text-2xl text-stone-400">—</p>
-    <p className="font-display text-xl italic text-stone-800">{title}</p>
+    <p className="font-display text-lg font-semibold text-stone-800">{title}</p>
     {children && <div className="mx-auto mt-1 max-w-sm text-[13px] text-stone-500">{children}</div>}
   </div>
 );

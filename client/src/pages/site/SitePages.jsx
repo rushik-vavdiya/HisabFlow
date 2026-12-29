@@ -90,7 +90,7 @@ const AppPreview = () => {
             </div>
             <div className="grid overflow-hidden rounded-[22px] border border-stone-200 bg-canvas md:grid-cols-[200px_1fr]">
               <div className="hidden border-r border-stone-200 p-4 md:block">
-                <p className="mb-4 font-display text-[20px]">Hisab<em className="text-brand-600">flow</em></p>
+                <p className="mb-4 font-display text-[18px] font-bold">Hisab<em className="not-italic text-brand-600">flow</em></p>
                 {["Overview", "Transactions", "Accounts", "Bills", "Loans & EMI", "Budgets", "Reports"].map((n, i) => (
                   <p key={n} className={`mb-1 rounded-lg px-3 py-2 text-[12px] ${i === 0 ? "bg-stone-900 text-canvas" : "text-stone-500"}`}>{n}</p>
                 ))}
@@ -385,7 +385,7 @@ const Steps = () => (
         {STEPS.map(([title, text, Visual], i) => (
           <Bento key={title} tone="muted" className="flex flex-col p-7 sm:p-8">
             <div className="flex items-center justify-between">
-              <span className="display flex size-14 items-center justify-center rounded-full bg-stone-900 text-[28px] italic text-canvas">{i + 1}</span>
+              <span className="display flex size-14 items-center justify-center rounded-full bg-stone-900 text-[28px] text-canvas">{i + 1}</span>
               <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-stone-400">Step {i + 1} of 3</span>
             </div>
             <h3 className="mt-6 text-[20px] font-medium tracking-tight text-stone-900">{title}</h3>
@@ -664,7 +664,7 @@ export const ContactPage = () => {
         <Reveal className="relative rounded-3xl border border-stone-200 bg-surface p-7 shadow-lift sm:p-10">
           {sent ? (
             <div className="flex h-full flex-col items-center justify-center py-12 text-center" role="status">
-              <div className="stamp mb-6 flex size-24 rotate-[-10deg] items-center justify-center rounded-full border-2 border-coral text-coral [animation-delay:0s]"><span className="display text-[26px] italic">Sent</span></div>
+              <div className="stamp mb-6 flex size-24 rotate-[-10deg] items-center justify-center rounded-full border-2 border-coral text-coral [animation-delay:0s]"><span className="display text-[26px]">Sent</span></div>
               <h2 className="display text-[40px] text-stone-900">Thanks — it's with us.</h2>
               <p className="mt-2 text-[15px] text-stone-600">We'll reply to the email address you gave.</p>
               <Button variant="secondary" className="mt-8" onClick={() => setSent(false)}>Send another message</Button>

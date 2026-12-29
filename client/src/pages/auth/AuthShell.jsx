@@ -22,7 +22,7 @@ const Receipt = () => {
       <div className="relative z-10 h-4 rounded-full bg-black shadow-[inset_0_2px_4px_rgb(0_0_0/0.6)] ring-1 ring-white/10" />
       <div className="-mt-2 overflow-hidden px-3">
         <div className="animate-[print_2.2s_0.3s_cubic-bezier(0.22,1,0.36,1)_backwards] bg-[#fffdf8] px-6 pb-8 pt-7 font-mono text-[12px] text-stone-800 shadow-pop [clip-path:polygon(0_0,100%_0,100%_calc(100%-8px),95%_100%,90%_calc(100%-8px),85%_100%,80%_calc(100%-8px),75%_100%,70%_calc(100%-8px),65%_100%,60%_calc(100%-8px),55%_100%,50%_calc(100%-8px),45%_100%,40%_calc(100%-8px),35%_100%,30%_calc(100%-8px),25%_100%,20%_calc(100%-8px),15%_100%,10%_calc(100%-8px),5%_100%,0_calc(100%-8px))]" style={{ color: "#282621" }}>
-          <p className="text-center font-display text-[24px] italic leading-none" style={{ color: "#171613" }}>Hisabflow</p>
+          <p className="text-center font-display text-[21px] font-extrabold leading-none tracking-[-0.03em]" style={{ color: "#171613" }}>Hisabflow</p>
           <p className="mt-1 text-center text-[10px] uppercase tracking-[0.2em]" style={{ color: "#6f695d" }}>Statement · Dec 2026</p>
           <div className="my-4 border-t border-dashed" style={{ borderColor: "#cbc4b6" }} />
           {RECEIPT.map(([k, v], i) => (
@@ -36,7 +36,7 @@ const Receipt = () => {
         </div>
       </div>
       <div className="stamp absolute -right-12 bottom-0 flex size-20 rotate-[-14deg] items-center justify-center rounded-full border-2 border-coral text-coral [animation-delay:2.8s]">
-        <span className="display text-[20px] italic">Paid</span>
+        <span className="display text-[20px]">Paid</span>
       </div>
     </div>
   );

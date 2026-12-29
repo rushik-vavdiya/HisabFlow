@@ -31,7 +31,7 @@ export const LogoMark = ({ className = "size-7" }) => (
 export const Logo = ({ compact, light }) => (
   <div className={`flex items-center gap-2.5 ${light ? "text-white" : "text-stone-900"}`}>
     <LogoMark />
-    {!compact && <span className="font-display text-[23px] leading-none tracking-[-0.01em]">Hisab<em className="text-brand-600">flow</em></span>}
+    {!compact && <span className="font-display text-[21px] font-extrabold leading-none tracking-[-0.03em]">Hisab<em className="not-italic text-brand-600">flow</em></span>}
   </div>
 );
 
@@ -162,7 +162,7 @@ export const AppLayout = () => {
           <div className="px-3 pb-2">
             <Popover align="left" width="w-full" trigger={({ toggle }) => (
               <button type="button" onClick={toggle} aria-label="Switch workspace" className="flex w-full items-center gap-2.5 rounded-xl border border-stone-200 bg-surface px-2.5 py-2 text-left shadow-xs transition-all duration-300 hover:border-stone-300 hover:shadow-lift">
-                <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg bg-brand-600 font-display text-lg text-white">{current?.name?.[0]?.toUpperCase()}</span>
+                <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg bg-brand-600 font-display text-base font-bold text-white">{current?.name?.[0]?.toUpperCase()}</span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[13px] font-medium text-stone-900">{current?.name}</span>
                   <span className="block truncate text-xs text-stone-500">{label(current?.type)} · {subscription ? `${subscription.subscription.plan.name} plan` : label(current?.role)}</span>

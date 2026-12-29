@@ -173,7 +173,7 @@ export const SiteLayout = () => {
           <nav className="mx-auto mt-2 max-w-[1600px] animate-pop rounded-3xl border border-stone-200 bg-surface p-6 shadow-pop md:hidden" aria-label="Mobile">
             <div className="stagger flex flex-col">
               {LINKS.map(([to, text]) => (
-                <NavLink key={to} to={to} end className={({ isActive }) => `display border-b border-stone-200 py-3 text-[34px] ${isActive ? "italic text-stone-900" : "text-stone-500"}`}>{text}</NavLink>
+                <NavLink key={to} to={to} end className={({ isActive }) => `display border-b border-stone-200 py-3 text-[34px] ${isActive ? "text-stone-900" : "text-stone-500"}`}>{text}</NavLink>
               ))}
             </div>
             <div className="mt-6 flex gap-2 sm:hidden">
@@ -211,7 +211,7 @@ export const SiteLayout = () => {
         </Container>
         <Container>
           <Reveal>
-            <p aria-hidden="true" className="display -mb-[0.22em] select-none whitespace-nowrap text-[23vw] leading-[0.8] text-stone-900 lg:text-[300px]">
+            <p aria-hidden="true" className="display -mb-[0.22em] select-none whitespace-nowrap text-[min(18vw,290px)] leading-[0.8] text-stone-900">
               Hisab<em className="text-brand-600">flow</em><span className="text-coral">.</span>
             </p>
           </Reveal>

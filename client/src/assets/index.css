@@ -5,7 +5,7 @@
 @theme {
   --font-sans: "Geist Variable", "Segoe UI", system-ui, sans-serif;
   --font-mono: "Geist Mono Variable", ui-monospace, Consolas, monospace;
-  --font-display: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+  --font-display: "Plus Jakarta Sans Variable", "Segoe UI", system-ui, sans-serif;
 
   --radius-md: 6px;
   --radius-lg: 10px;
@@ -154,8 +154,8 @@
   .lift { transition: border-color 0.25s ease, box-shadow 0.35s var(--ease-spring), transform 0.35s var(--ease-spring); }
   a.lift:hover { border-color: var(--color-stone-300); box-shadow: var(--shadow-lift); transform: translateY(-2px); }
 
-  .display { font-family: var(--font-display); font-weight: 400; letter-spacing: -0.02em; line-height: 0.98; }
-  .display em, .display i { font-style: italic; }
+  .display { font-family: var(--font-display); font-weight: 700; letter-spacing: -0.025em; line-height: 1.05; font-size-adjust: 0.47; }
+  .display em, .display i { font-style: normal; color: var(--color-brand-600); }
 
   /* Children arrive one after another */
   .stagger > * { animation: var(--animate-rise); }

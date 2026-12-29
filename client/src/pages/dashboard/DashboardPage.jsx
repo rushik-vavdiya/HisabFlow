@@ -136,7 +136,7 @@ export const DashboardPage = () => {
       <div className="mb-5 grid gap-5 xl:grid-cols-[1.25fr_1fr]">
         <section className="grain relative flex flex-col justify-center overflow-hidden rounded-2xl bg-night px-7 py-7 text-paper shadow-lift">
           <div aria-hidden="true" className="absolute inset-0 opacity-[0.06] [background-image:repeating-linear-gradient(to_bottom,transparent_0_31px,currentColor_31px_32px)]" />
-          <span aria-hidden="true" className="display pointer-events-none absolute -right-2 -top-6 text-[160px] italic leading-none text-white/[0.04]">₹</span>
+          <span aria-hidden="true" className="display pointer-events-none absolute -right-2 -top-6 text-[160px] leading-none text-white/[0.04]">₹</span>
           <p className="eyebrow relative text-paper/50!">Net worth</p>
           <AnimatedMoney value={balances.netWorth} tone="inherit" className="relative mt-3 block text-[44px] font-medium leading-none tracking-tight text-paper sm:text-[52px]" />
           <dl className="relative mt-7 grid grid-cols-3 divide-x divide-white/10 border-t border-white/10 pt-5 [&_.eyebrow]:text-paper/50! [&_dd]:text-paper! [&_span]:text-paper!">
