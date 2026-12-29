@@ -128,6 +128,9 @@
   --color-sky-700: #8ac4de;
 }
 
+/* Ink panels keep an edge against the dark page */
+.dark .bg-night { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.09); }
+
 /* Primary buttons keep white text on the light green in dark mode */
 .dark .bg-brand-600 { color: #0f0e0c; }
 
@@ -236,6 +239,15 @@
   /* Link with a line that wipes in */
   .wipe { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size 0.4s var(--ease-spring); }
   .wipe:hover, .wipe[aria-current="page"] { background-size: 100% 1px; }
+
+  /* Light that follows the pointer across a card */
+  .spot::before {
+    content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0; transition: opacity 0.4s ease;
+    background: radial-gradient(420px circle at var(--x, 50%) var(--y, 50%), rgb(255 255 255 / 0.55), transparent 60%);
+  }
+  .dark .spot::before, .spot.bg-night::before { background: radial-gradient(420px circle at var(--x, 50%) var(--y, 50%), rgb(255 255 255 / 0.07), transparent 60%); }
+  .spot:hover::before { opacity: 1; }
+  .spot > * { position: relative; z-index: 1; }
 
   /* Page enter for the app */
   .page-enter { animation: page-in 0.55s var(--ease-spring) backwards; }

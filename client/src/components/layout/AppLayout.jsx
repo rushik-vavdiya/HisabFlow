@@ -239,7 +239,7 @@ export const AppLayout = () => {
             </Popover>
           </div>
         </header>
-        <main className="mx-auto max-w-[1500px] px-4 py-7 sm:px-8" key={current?.id}>
+        <main className="mx-auto max-w-[1600px] px-4 py-7 sm:px-8" key={current?.id}>
           <Suspense fallback={<PageSkeleton />}>
             <div key={location.pathname} className="page-enter"><Outlet /></div>
           </Suspense>

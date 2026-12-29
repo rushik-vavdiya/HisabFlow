@@ -8,7 +8,7 @@ import { useMagnetic, useReveal } from "../../hooks/useMotion.js";
 
 const LINKS = [["/", "Home"], ["/pricing", "Pricing"], ["/about", "About"], ["/faq", "FAQ"], ["/contact", "Contact"]];
 
-export const Container = ({ className = "", children }) => <div className={`mx-auto w-full max-w-[1320px] px-5 sm:px-8 ${className}`}>{children}</div>;
+export const Container = ({ className = "", children }) => <div className={`mx-auto w-full max-w-[1600px] px-5 sm:px-8 ${className}`}>{children}</div>;
 
 export const Reveal = ({ children, className = "", stagger, as: Tag = "div" }) => {
   const [ref, visible] = useReveal();
@@ -45,43 +45,80 @@ export const CtaLink = ({ to, children, secondary, className = "" }) => {
   );
 };
 
-export const SectionHead = ({ eyebrow, title, children, className = "" }) => (
-  <Reveal className={`mb-12 max-w-3xl ${className}`}>
-    <p className="eyebrow flex items-center gap-3"><span className="h-px w-8 bg-stone-400" />{eyebrow}</p>
-    <h2 className="display mt-4 text-[44px] text-stone-900 sm:text-[60px]">{title}</h2>
-    {children && <p className="mt-5 max-w-xl text-[16px] leading-relaxed text-stone-600">{children}</p>}
+export const Pill = ({ children, className = "" }) => (
+  <span className={`inline-flex items-center gap-2 rounded-full border border-stone-300 bg-surface/70 px-3 py-1 font-mono text-[11px] uppercase tracking-[0.12em] text-stone-600 backdrop-blur ${className}`}>
+    <span className="size-1.5 rounded-full bg-coral" />{children}
+  </span>
+);
+
+export const SectionHead = ({ eyebrow, title, children, center, action, className = "" }) => (
+  <Reveal className={`mb-12 flex flex-col gap-6 sm:mb-16 ${center ? "items-center text-center" : "lg:flex-row lg:items-end lg:justify-between"} ${className}`}>
+    <div className={center ? "flex max-w-3xl flex-col items-center" : "max-w-3xl"}>
+      <Pill>{eyebrow}</Pill>
+      <h2 className="display mt-5 text-[42px] text-stone-900 sm:text-[60px] xl:text-[68px]">{title}</h2>
+      {children && <p className={`mt-5 max-w-xl text-[16px] leading-relaxed text-stone-600 sm:text-[17px] ${center ? "mx-auto" : ""}`}>{children}</p>}
+    </div>
+    {action && <div className="shrink-0">{action}</div>}
   </Reveal>
 );
 
-export const PageIntro = ({ eyebrow, title, children }) => (
-  <section className="grain relative overflow-hidden border-b border-stone-200">
-    <Container className="pb-16 pt-32 sm:pb-24 sm:pt-40">
-      <p className="eyebrow flex animate-fade items-center gap-3"><span className="h-px w-8 bg-stone-400" />{eyebrow}</p>
-      <SplitHeading lines={[title]} className="display mt-5 max-w-4xl text-[52px] text-stone-900 sm:text-[84px]" delay={80} />
-      {children && <p className="mt-7 max-w-xl animate-rise text-[17px] leading-relaxed text-stone-600 [animation-delay:350ms]">{children}</p>}
+// Rounded card with a soft light that follows the pointer
+export const Bento = ({ as: Tag = "div", className = "", children, tone = "surface", ...props }) => {
+  const tones = {
+    surface: "border border-stone-200 bg-surface",
+    muted: "border border-stone-200 bg-stone-100",
+    night: "bg-night text-paper",
+    green: "bg-brand-600 text-white",
+    mustard: "bg-mustard text-night",
+    coral: "bg-coral text-white",
+  };
+  const move = (e) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty("--x", `${e.clientX - r.left}px`);
+    e.currentTarget.style.setProperty("--y", `${e.clientY - r.top}px`);
+  };
+  return (
+    <Tag onPointerMove={move} className={`spot group/bento relative overflow-hidden rounded-3xl transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:shadow-lift ${tones[tone]} ${className}`} {...props}>
+      {children}
+    </Tag>
+  );
+};
+
+export const PageIntro = ({ eyebrow, title, children, aside }) => (
+  <section className="grain relative overflow-hidden">
+    <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-full opacity-60 [background-image:linear-gradient(var(--color-stone-200)_1px,transparent_1px),linear-gradient(90deg,var(--color-stone-200)_1px,transparent_1px)] [background-size:64px_64px] [mask-image:radial-gradient(ellipse_at_top,black_20%,transparent_70%)]" />
+    <Container className="relative flex flex-col items-center pb-16 pt-36 text-center sm:pb-20 sm:pt-44">
+      <span className="animate-fade"><Pill>{eyebrow}</Pill></span>
+      <SplitHeading lines={[title]} className="display mt-6 max-w-5xl text-[50px] text-stone-900 sm:text-[80px] xl:text-[96px]" delay={80} />
+      {children && <p className="mt-6 max-w-xl animate-rise text-[17px] leading-relaxed text-stone-600 sm:text-[18px] [animation-delay:350ms]">{children}</p>}
+      {aside && <div className="mt-10 animate-rise [animation-delay:500ms]">{aside}</div>}
     </Container>
-    <span aria-hidden="true" className="display pointer-events-none absolute -bottom-10 right-4 select-none text-[220px] italic leading-none text-stone-200/70 sm:text-[320px]">{eyebrow?.[0]}</span>
   </section>
 );
 
 export const ClosingCta = () => {
   const user = useSelector((state) => state.auth.user);
   return (
-    <section className="grain relative mt-auto overflow-hidden bg-night text-paper">
-      <div aria-hidden="true" className="absolute inset-0 opacity-[0.07] [background-image:repeating-linear-gradient(to_bottom,transparent_0_47px,currentColor_47px_48px)]" />
-      <Container className="relative py-24 sm:py-32">
-        <Reveal>
-          <p className="eyebrow text-paper/50!">Ready when you are</p>
-          <h2 className="display mt-5 max-w-4xl text-[56px] sm:text-[104px]">Open a fresh page<br />in your <em className="text-mustard">hisab.</em></h2>
+    <section className="mt-auto py-16 sm:py-24">
+      <Container>
+        <Reveal className="grain relative overflow-hidden rounded-[32px] bg-night px-6 py-16 text-center text-paper sm:px-12 sm:py-24">
+          <div aria-hidden="true" className="absolute inset-0 opacity-[0.07] [background-image:repeating-linear-gradient(to_bottom,transparent_0_47px,currentColor_47px_48px)]" />
+          <div aria-hidden="true" className="float-slow absolute -left-10 top-10 hidden h-28 w-44 rotate-[-12deg] rounded-2xl bg-mustard p-4 text-left text-night shadow-pop md:block"><p className="font-mono text-[10px] uppercase tracking-wider opacity-70">Saved this month</p><p className="display mt-2 text-[32px]">₹22,140</p></div>
+          <div aria-hidden="true" className="float-slow absolute -right-8 bottom-10 hidden h-28 w-44 rotate-[10deg] rounded-2xl bg-coral p-4 text-left text-white shadow-pop [animation-delay:-3s] md:block"><p className="font-mono text-[10px] uppercase tracking-wider opacity-80">Bills on time</p><p className="display mt-2 text-[32px]">12 / 12</p></div>
+          <div className="relative mx-auto max-w-3xl">
+            <Pill className="border-white/20! bg-white/5! text-paper/70!">Ready when you are</Pill>
+            <h2 className="display mt-6 text-[48px] sm:text-[88px]">Open a fresh page in your <em className="text-mustard">hisab.</em></h2>
+            <p className="mx-auto mt-5 max-w-md text-[16px] text-paper/60">Set up your first account in a couple of minutes. The Free plan stays free.</p>
+            <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
+              <Link to={user ? "/dashboard" : "/register"} className="btn-roll inline-flex h-14 items-center gap-2 rounded-full bg-paper pl-7 pr-6 text-[15px] font-medium text-night transition-colors hover:bg-mustard">
+                <span className="roll"><span>{user ? "Open dashboard" : "Create free account"}</span><span aria-hidden="true">{user ? "Open dashboard" : "Create free account"}</span></span>
+                <ArrowUpRight className="arrow size-4" />
+              </Link>
+              <Link to="/contact" className="inline-flex h-14 items-center rounded-full border border-white/20 px-7 text-[15px] text-paper/80 transition-colors hover:border-white/50 hover:text-paper">Talk to us</Link>
+            </div>
+            <p className="mt-8 font-mono text-[11px] uppercase tracking-[0.12em] text-paper/40">Free plan · No card needed · Cancel anytime</p>
+          </div>
         </Reveal>
-        <Reveal className="mt-10 flex flex-wrap items-center gap-4">
-          <Link to={user ? "/dashboard" : "/register"} className="btn-roll inline-flex h-14 items-center gap-2 rounded-full bg-paper pl-7 pr-6 text-[15px] font-medium text-night transition-colors hover:bg-mustard">
-            <span className="roll"><span>{user ? "Open dashboard" : "Create free account"}</span><span aria-hidden="true">{user ? "Open dashboard" : "Create free account"}</span></span>
-            <ArrowUpRight className="arrow size-4" />
-          </Link>
-          <Link to="/contact" className="wipe pb-0.5 text-[15px] text-paper/70 hover:text-paper">or talk to us first</Link>
-        </Reveal>
-        <p className="mt-6 font-mono text-[11px] uppercase tracking-[0.12em] text-paper/45">Free plan · No card needed · Cancel anytime</p>
       </Container>
     </section>
   );
@@ -112,7 +149,7 @@ export const SiteLayout = () => {
   return (
     <div className="flex min-h-screen flex-col overflow-x-clip">
       <header className="sticky top-0 z-30 px-3 pt-3">
-        <div className={`mx-auto flex items-center gap-8 rounded-full border px-4 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:px-5 ${scrolled ? "h-14 max-w-[1100px] border-stone-200 bg-surface/85 shadow-lift backdrop-blur-md" : "h-16 max-w-[1320px] border-transparent bg-transparent"}`}>
+        <div className={`mx-auto flex items-center gap-8 rounded-full border px-4 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:px-5 ${scrolled ? "h-14 max-w-[1600px] border-stone-200 bg-surface/85 shadow-lift backdrop-blur-md" : "h-16 max-w-[1600px] border-transparent bg-transparent"}`}>
           <Link to="/" aria-label="HisabFlow home"><Logo /></Link>
           <nav className="hidden gap-7 md:flex" aria-label="Main">
             {LINKS.map(([to, text]) => <NavLink key={to} to={to} end className={navLink}>{text}</NavLink>)}
@@ -133,7 +170,7 @@ export const SiteLayout = () => {
           </div>
         </div>
         {open && (
-          <nav className="mx-auto mt-2 max-w-[1320px] animate-pop rounded-3xl border border-stone-200 bg-surface p-6 shadow-pop md:hidden" aria-label="Mobile">
+          <nav className="mx-auto mt-2 max-w-[1600px] animate-pop rounded-3xl border border-stone-200 bg-surface p-6 shadow-pop md:hidden" aria-label="Mobile">
             <div className="stagger flex flex-col">
               {LINKS.map(([to, text]) => (
                 <NavLink key={to} to={to} end className={({ isActive }) => `display border-b border-stone-200 py-3 text-[34px] ${isActive ? "italic text-stone-900" : "text-stone-500"}`}>{text}</NavLink>
