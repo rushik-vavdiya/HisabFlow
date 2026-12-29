@@ -6,6 +6,7 @@ import { apiError } from "../utils/api.js";
 import { addMonths } from "../utils/dates.js";
 import { paginate, searchRegex } from "../utils/query.js";
 import { deleteAllSessions } from "./tokenService.js";
+import { clearPlansCache } from "./subscriptionService.js";
 
 export const listMessages = (query) => paginate(ContactMessage, {}, { ...query, sort: { createdAt: -1 } });
 export const updateMessage = async (id, isResolved) => {
@@ -65,7 +66,9 @@ const checkPricing = ({ price, yearlyPrice }) => {
 
 export const createPlan = async (data) => {
   checkPricing(data);
-  return Plan.create(data);
+  const plan = await Plan.create(data);
+  clearPlansCache();
+  return plan;
 };
 
 export const updatePlan = async (id, data) => {
@@ -77,6 +80,7 @@ export const updatePlan = async (id, data) => {
   checkPricing(plan);
   if (limits) plan.limits = { ...plan.limits.toObject(), ...limits };
   await plan.save();
+  clearPlansCache();
   return plan;
 };
 

@@ -1,15 +1,23 @@
 import { lazy, Suspense } from "react";
 import { Link, Route, Routes } from "react-router-dom";
-import { AppLayout } from "../components/layout/AppLayout.jsx";
 import { SiteLayout } from "../pages/site/SiteLayout.jsx";
-import { AboutPage, ContactPage, FaqPage, HomePage, PricingPage } from "../pages/site/SitePages.jsx";
 import { ProtectedRoute, RequireAccess, RequireFeature } from "../components/layout/ProtectedRoute.jsx";
 import { EmptyState, Spinner } from "../components/common/ui.jsx";
-import { ForgotPasswordPage, LoginPage, RegisterPage, VerifyEmailPage } from "../pages/auth/AuthPages.jsx";
 import { InvitePage } from "../pages/auth/InvitePage.jsx";
 
 // Loads a named page export on demand
 const page = (loader, name) => lazy(() => loader().then((module) => ({ default: module[name] })));
+
+const HomePage = page(() => import("../pages/site/SitePages.jsx"), "HomePage");
+const PricingPage = page(() => import("../pages/site/SitePages.jsx"), "PricingPage");
+const AboutPage = page(() => import("../pages/site/SitePages.jsx"), "AboutPage");
+const FaqPage = page(() => import("../pages/site/SitePages.jsx"), "FaqPage");
+const ContactPage = page(() => import("../pages/site/ContactPage.jsx"), "ContactPage");
+const LoginPage = page(() => import("../pages/auth/AuthPages.jsx"), "LoginPage");
+const RegisterPage = page(() => import("../pages/auth/AuthPages.jsx"), "RegisterPage");
+const VerifyEmailPage = page(() => import("../pages/auth/AuthPages.jsx"), "VerifyEmailPage");
+const ForgotPasswordPage = page(() => import("../pages/auth/AuthPages.jsx"), "ForgotPasswordPage");
+const AppLayout = page(() => import("../components/layout/AppLayout.jsx"), "AppLayout");
 
 const DashboardPage = page(() => import("../pages/dashboard/DashboardPage.jsx"), "DashboardPage");
 const TransactionsPage = page(() => import("../pages/transactions/TransactionsPage.jsx"), "TransactionsPage");

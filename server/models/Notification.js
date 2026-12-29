@@ -14,5 +14,7 @@ const notificationSchema = new mongoose.Schema(
   { timestamps: true }
 );
 notificationSchema.index({ workspace: 1, dedupeKey: 1 }, { unique: true });
+notificationSchema.index({ workspace: 1, createdAt: -1 });
+notificationSchema.index({ workspace: 1, isRead: 1 });
 
 export const Notification = mongoose.model("Notification", notificationSchema);

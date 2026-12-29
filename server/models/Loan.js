@@ -88,6 +88,7 @@ const installmentSchema = new mongoose.Schema(
 );
 installmentSchema.index({ loan: 1, scheduleVersion: 1, number: 1 }, { unique: true });
 installmentSchema.index({ workspace: 1, isCurrent: 1, dueDate: 1 });
+installmentSchema.index({ workspace: 1, isCurrent: 1, status: 1, dueDate: 1 });
 
 const loanPaymentSchema = new mongoose.Schema(
   {

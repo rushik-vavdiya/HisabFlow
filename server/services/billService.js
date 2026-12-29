@@ -33,8 +33,10 @@ export const listBills = async (ctx, query) => {
   if (query.status === "overdue") Object.assign(filter, { status: { $in: ["unpaid", "partial"] }, dueDate: { $lt: today() } });
   else if (query.status) filter.status = query.status;
   if (query.search) filter.$or = [{ name: searchRegex(query.search) }, { vendor: searchRegex(query.search) }];
-  const result = await paginate(Bill, filter, { ...query, sort: parseSort(query.sort, ["dueDate", "amount", "name"], { dueDate: 1 }) });
-  const open = await Bill.find({ workspace: ctx.workspaceId, status: { $in: ["unpaid", "partial"] } }).select("amount paidAmount dueDate").lean();
+  const [result, open] = await Promise.all([
+    paginate(Bill, filter, { ...query, sort: parseSort(query.sort, ["dueDate", "amount", "name"], { dueDate: 1 }) }),
+    Bill.find({ workspace: ctx.workspaceId, status: { $in: ["unpaid", "partial"] } }).select("amount paidAmount dueDate").lean(),
+  ]);
   const owed = (list) => list.reduce((sum, b) => sum + b.amount - b.paidAmount, 0);
   const totals = {
     outstanding: owed(open),

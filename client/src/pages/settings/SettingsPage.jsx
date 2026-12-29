@@ -8,7 +8,7 @@ import { fetchRules, ruleApi } from "../../features/planning/planningSlice.js";
 import { setPreference, usePreferences } from "../../hooks/usePreferences.js";
 import { AppForm, FormModal } from "../../components/forms/FormFields.jsx";
 import { DataTable } from "../../components/tables/DataTable.jsx";
-import { passwordField } from "../auth/AuthShell.jsx";
+import { passwordField } from "../auth/fields.js";
 import { clearUser, logout, setUser } from "../../features/auth/authSlice.js";
 import { fetchSessions, userApi } from "../../features/users/userSlice.js";
 import { fetchAudit, fetchWorkspaces, selectCurrentWorkspace, workspaceApi } from "../../features/workspace/workspaceSlice.js";

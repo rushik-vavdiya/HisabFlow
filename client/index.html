@@ -11,6 +11,21 @@
         var theme = localStorage.getItem("hisabflow.theme") || "system";
         var dark = theme === "dark" || (theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
         document.documentElement.classList.toggle("dark", dark);
+        var read = function (response) {
+          return response.json().catch(function () { return {}; }).then(function (body) {
+            return { ok: response.ok, status: response.status, body: body };
+          });
+        };
+        var fail = function () { return { ok: false, status: 0, body: { message: "Cannot reach the server" } }; };
+        window.__HF = {
+          refresh: fetch("/api/v1/auth/refresh", { method: "POST", credentials: "include" }).then(read).catch(fail),
+        };
+        var path = location.pathname;
+        if (path === "/" || path === "/pricing") {
+          window.__HF.plans = fetch("/api/v1/public/plans", { credentials: "include" }).then(read).catch(fail);
+        } else {
+          fetch("/api/v1/health").catch(function () {});
+        }
       })();
     </script>
   </head>

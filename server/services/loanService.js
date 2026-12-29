@@ -23,19 +23,19 @@ export const assertActive = (loan) => {
 // Marks past-due installments overdue and adds the configured late fee once
 export const refreshOverdue = async (filter = {}, session) => {
   const due = await Installment.find({ ...filter, isCurrent: true, status: { $in: ["pending", "partial"] }, dueDate: { $lt: today() } }).session(session || null);
-  const loans = new Map();
-  for (const installment of due) {
-    const key = String(installment.loan);
-    if (!loans.has(key)) loans.set(key, await Loan.findById(installment.loan).session(session || null));
-    const loan = loans.get(key);
-    if (loan?.status !== "active") continue;
+  if (!due.length) return;
+  const loans = await Loan.find({ _id: { $in: [...new Set(due.map((installment) => installment.loan))] } }).session(session || null);
+  const byId = new Map(loans.map((loan) => [String(loan._id), loan]));
+  await Promise.all(due.map((installment) => {
+    const loan = byId.get(String(installment.loan));
+    if (loan?.status !== "active") return null;
     const fee = installment.lateFee === 0 ? loan.lateFee : 0;
-    await Installment.updateOne(
+    return Installment.updateOne(
       { _id: installment._id, status: installment.status, lateFee: installment.lateFee },
       { $set: { status: "overdue" }, $inc: { lateFee: fee, remainingAmount: fee } },
       { session }
     );
-  }
+  }));
 };
 
 const termsOf = (loan) => ({

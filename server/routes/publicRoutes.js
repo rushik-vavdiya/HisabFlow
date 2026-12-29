@@ -16,7 +16,10 @@ const contactSchema = z.object({
 });
 
 const router = Router();
-router.get("/plans", handle("Plans", async () => ({ plans: await listPlans(), features: PLAN_FEATURES })));
+router.get("/plans", (req, res, next) => {
+  res.set("Cache-Control", "public, max-age=60, stale-while-revalidate=300");
+  next();
+}, handle("Plans", async () => ({ plans: await listPlans(), features: PLAN_FEATURES })));
 router.post("/contact", contactLimiter, validate(contactSchema), handle("Message sent", async (req) => {
   const saved = await ContactMessage.create(req.body);
   return { id: String(saved._id) };

@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
-import { AuthShell, emailField, otpField, passwordField } from "./AuthShell.jsx";
+import { AuthShell } from "./AuthShell.jsx";
+import { emailField, otpField, passwordField } from "./fields.js";
 import { AppForm } from "../../components/forms/FormFields.jsx";
 import { authApi, login, verifyEmail } from "../../features/auth/authSlice.js";
 import { runAction } from "../../hooks/useApp.js";

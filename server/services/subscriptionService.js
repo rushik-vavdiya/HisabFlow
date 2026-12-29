@@ -85,7 +85,16 @@ export const getUsage = async (workspaceId) => {
   return Object.fromEntries(entries);
 };
 
-export const listPlans = () => Plan.find({ isActive: true }).sort({ price: 1 });
+let plansCache = { at: 0, rows: null };
+export const clearPlansCache = () => {
+  plansCache = { at: 0, rows: null };
+};
+export const listPlans = async () => {
+  if (plansCache.rows && Date.now() - plansCache.at < 60000) return plansCache.rows;
+  const rows = await Plan.find({ isActive: true }).sort({ price: 1 });
+  plansCache = { at: Date.now(), rows };
+  return rows;
+};
 
 export const getSubscriptionOverview = async (ctx) => {
   const subscription = await getSubscription(ctx.workspaceId);

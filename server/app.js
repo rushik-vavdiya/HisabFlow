@@ -2,6 +2,7 @@ import "./config/database.js";
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
+import compression from "compression";
 import cookieParser from "cookie-parser";
 import pinoHttp from "pino-http";
 import { env } from "./config/env.js";
@@ -15,9 +16,11 @@ const app = express();
 app.set("trust proxy", 1);
 app.disable("x-powered-by");
 app.use(helmet());
+app.use(compression());
 app.use(cors({ origin: env.FRONTEND_URL, credentials: true }));
 app.use(pinoHttp({
   logger,
+  autoLogging: { ignore: (req) => req.url === "/api/v1/health" },
   serializers: {
     req: (req) => ({ method: req.method, url: req.url }),
     res: (res) => ({ statusCode: res.statusCode }),

@@ -1,22 +1,17 @@
 import { Link, Navigate, useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { ArrowLeft } from "lucide-react";
-import { Logo } from "../../components/layout/AppLayout.jsx";
+import { Logo } from "../../components/layout/Logo.jsx";
 import { Spinner } from "../../components/common/ui.jsx";
-import { useCountUp } from "../../hooks/useMotion.js";
+import { useCountUpText } from "../../hooks/useMotion.js";
 
-export const passwordField = (name = "password", label = "Password") => ({
-  name, label, type: "password", full: true, autoComplete: "new-password",
-  pattern: /^(?=.*[A-Za-z])(?=.*\d).{8,72}$/, patternMessage: "Use 8+ characters with a letter and a number",
-});
-export const emailField = { name: "email", label: "Email", type: "email", full: true, autoComplete: "email", pattern: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, patternMessage: "Enter a valid email" };
-export const otpField = { name: "otp", label: "6-digit code", full: true, autoComplete: "one-time-code", pattern: /^\d{6}$/, patternMessage: "Enter the 6-digit code" };
+export { emailField, otpField, passwordField } from "./fields.js";
 
 const RECEIPT = [["Opening balance", "1,20,000"], ["Salary", "+90,000"], ["Rent", "−25,000"], ["EMI 14/60", "−9,610"], ["Groceries", "−6,400"]];
 
 // A receipt that prints out of a slot, line by line
 const Receipt = () => {
-  const total = useCountUp(168990, 2400);
+  const total = useCountUpText(168990, (n) => `₹${n.toLocaleString("en-IN")}`, 2400);
   return (
     <div className="relative mx-auto w-[300px]" aria-hidden="true">
       <div className="relative z-10 h-4 rounded-full bg-black shadow-[inset_0_2px_4px_rgb(0_0_0/0.6)] ring-1 ring-white/10" />
@@ -29,7 +24,7 @@ const Receipt = () => {
             <p key={k} className="ink-row flex justify-between py-1" style={{ animationDelay: `${1100 + i * 180}ms` }}><span>{k}</span><span>{v}</span></p>
           ))}
           <div className="my-4 border-t border-dashed" style={{ borderColor: "#cbc4b6" }} />
-          <p className="flex items-baseline justify-between"><span className="uppercase tracking-wider">Balance</span><span className="text-[18px] font-medium" style={{ color: "#171613" }}>₹{total.toLocaleString("en-IN")}</span></p>
+          <p className="flex items-baseline justify-between"><span className="uppercase tracking-wider">Balance</span><span ref={total} className="text-[18px] font-medium" style={{ color: "#171613" }} /></p>
           <div className="mt-5 flex h-8 items-end gap-[2px] opacity-80">
             {Array.from({ length: 44 }, (_, i) => <span key={i} className="flex-1" style={{ height: `${40 + ((i * 37) % 60)}%`, background: "#171613", opacity: i % 3 ? 1 : 0.4 }} />)}
           </div>

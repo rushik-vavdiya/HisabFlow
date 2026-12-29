@@ -28,7 +28,9 @@ export const createResourceSlice = (name, fetchers) => {
       for (const [key, thunk] of Object.entries(thunks)) {
         builder
           .addCase(thunk.pending, (state) => {
-            state.loading = true;
+            const current = state[key];
+            const empty = current == null || (Array.isArray(current) && current.length === 0) || (current?.items && current.items.length === 0 && !current.total);
+            state.loading = empty;
             state.error = null;
           })
           .addCase(thunk.fulfilled, (state, action) => {

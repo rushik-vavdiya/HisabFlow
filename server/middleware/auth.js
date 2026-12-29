@@ -22,7 +22,7 @@ export const protect = async (req, res, next) => {
     }
 
     const [user, session] = await Promise.all([
-      User.findById(payload.sub),
+      User.findById(payload.sub).select("name email phone role isEmailVerified isActive emailNotifications lastLoginAt createdAt updatedAt"),
       Session.exists({ _id: payload.sid, user: payload.sub, expiresAt: { $gt: new Date() } }),
     ]);
     if (!user || !user.isActive || !session) throw apiError(401, "Please log in again", { code: "INVALID_TOKEN" });

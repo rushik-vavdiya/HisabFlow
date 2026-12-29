@@ -6,6 +6,9 @@ let workspaceId = localStorage.getItem("hisabflow.workspace");
 let refreshTimer = null;
 let refreshPromise = null;
 let handlers = { sessionEnd: () => {}, userChange: () => {} };
+const getCache = new Map();
+const inflight = new Map();
+let cacheGen = 0;
 
 export const api = axios.create({ baseURL: "/api/v1", withCredentials: true });
 
@@ -13,10 +16,17 @@ export const setAuthHandlers = (next) => {
   handlers = next;
 };
 
+export const clearApiCache = () => {
+  cacheGen += 1;
+  getCache.clear();
+  inflight.clear();
+};
+
 export const setWorkspaceId = (id) => {
   workspaceId = id;
   if (id) localStorage.setItem("hisabflow.workspace", id);
   else localStorage.removeItem("hisabflow.workspace");
+  clearApiCache();
 };
 
 export const getWorkspaceId = () => workspaceId;
@@ -34,11 +44,27 @@ const secondsLeft = (token) => {
 export const setAccessToken = (token) => {
   accessToken = token;
   clearTimeout(refreshTimer);
+  if (!token) clearApiCache();
   if (token) refreshTimer = setTimeout(() => refreshSession().catch(() => {}), Math.max(5, secondsLeft(token) - 60) * 1000);
+};
+
+const asAxios = async (pending) => {
+  const result = await pending;
+  if (!result.ok) {
+    const error = new Error(result.body?.message || "Request failed");
+    error.response = { status: result.status, data: result.body };
+    throw error;
+  }
+  return { data: result.body };
 };
 
 const requestRefresh = async () => {
   try {
+    if (window.__HF?.refresh) {
+      const pending = window.__HF.refresh;
+      window.__HF.refresh = null;
+      return await asAxios(pending);
+    }
     return await axios.post("/api/v1/auth/refresh", null, { withCredentials: true });
   } catch (error) {
     if (error.response?.data?.code !== "REFRESH_CONFLICT") throw error;
@@ -98,13 +124,49 @@ api.interceptors.response.use(
   }
 );
 
+const clone = (value) => (typeof structuredClone === "function" ? structuredClone(value) : JSON.parse(JSON.stringify(value)));
+const cacheKey = (url, params) => `${workspaceId || ""}|${url}|${JSON.stringify(params || {})}`;
+const ttlFor = (url) => (url.startsWith("/public/") ? 300000 : 20000);
+
 // Small helpers that return the data part of each response
 const unwrap = async (request) => (await request).data.data;
-export const get = (url, params) => unwrap(api.get(url, { params }));
-export const post = (url, body = {}) => unwrap(api.post(url, body));
-export const put = (url, body) => unwrap(api.put(url, body));
-export const patch = (url, body) => unwrap(api.patch(url, body));
-export const del = (url, body) => unwrap(api.delete(url, { data: body }));
+export const get = (url, params) => {
+  const key = cacheKey(url, params);
+  const hit = getCache.get(key);
+  if (hit && Date.now() - hit.t < hit.ttl) return Promise.resolve(clone(hit.data));
+  if (inflight.has(key)) return inflight.get(key).then(clone);
+  const gen = cacheGen;
+  const request = unwrap(api.get(url, { params }))
+    .then((data) => {
+      if (gen === cacheGen) getCache.set(key, { data, t: Date.now(), ttl: ttlFor(url) });
+      inflight.delete(key);
+      return data;
+    })
+    .catch((error) => {
+      inflight.delete(key);
+      throw error;
+    });
+  inflight.set(key, request);
+  return request.then(clone);
+};
+const write = (request) => unwrap(request).finally(clearApiCache);
+export const post = (url, body = {}) => write(api.post(url, body));
+export const put = (url, body) => write(api.put(url, body));
+export const patch = (url, body) => write(api.patch(url, body));
+export const del = (url, body) => write(api.delete(url, { data: body }));
+
+export const readBootJson = async (key) => {
+  const pending = window.__HF?.[key];
+  if (!pending) return null;
+  window.__HF[key] = null;
+  const result = await pending;
+  if (!result.ok) {
+    const error = new Error(result.body?.message || "Request failed");
+    error.response = { status: result.status, data: result.body };
+    throw error;
+  }
+  return result.body.data;
+};
 
 // Downloads a protected file
 export const download = async (url, fileName, params) => {

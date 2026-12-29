@@ -54,17 +54,18 @@ export const listTransactions = async (ctx, query) => {
   const filter = buildFilter(ctx, query);
 
   const sort = parseSort(query.sort, ["date", "amount", "createdAt", "category"], { date: -1, createdAt: -1 });
-  const result = await paginate(Transaction, filter, { ...query, sort }, POPULATE);
-
-  const [totals] = await Transaction.aggregate([
-    { $match: filter },
-    {
-      $group: {
-        _id: null,
-        income: { $sum: { $cond: [{ $eq: ["$classification", "income"] }, "$signedAmount", 0] } },
-        expense: { $sum: { $cond: [{ $eq: ["$classification", "expense"] }, "$signedAmount", 0] } },
+  const [result, [totals]] = await Promise.all([
+    paginate(Transaction, filter, { ...query, sort }, POPULATE),
+    Transaction.aggregate([
+      { $match: filter },
+      {
+        $group: {
+          _id: null,
+          income: { $sum: { $cond: [{ $eq: ["$classification", "income"] }, "$signedAmount", 0] } },
+          expense: { $sum: { $cond: [{ $eq: ["$classification", "expense"] }, "$signedAmount", 0] } },
+        },
       },
-    },
+    ]),
   ]);
   return { ...result, totals: { income: totals?.income || 0, expense: totals?.expense || 0 } };
 };

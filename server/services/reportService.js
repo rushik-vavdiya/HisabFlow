@@ -133,23 +133,21 @@ export const getDashboard = async (ctx, query) => {
   await refreshOverdue({ workspace });
   const now = today();
   const trendFrom = addMonths(monthBounds(monthKey(to)).from, -5);
-
-  const { accounts, loans, bills, balances } = await loadBalances(workspace);
   const span = diffDays(to, from) + 1;
   const previousFrom = ["this_month", "last_month"].includes(query.range || "this_month") ? addMonths(from, -1) : addDays(from, -span);
-  const [previous, goals] = await Promise.all([
+
+  const [{ accounts, loans, bills, balances }, previous, goals, totals, monthly, categories, upcomingEmis, overdueEmis, recent] = await Promise.all([
+    loadBalances(workspace),
     periodTotals(workspace, previousFrom, addDays(from, -1)),
     Goal.find({ workspace, status: "active" }).sort({ targetDate: 1 }).limit(4),
-  ]);
-  const [totals, monthly, flow, categories, upcomingEmis, overdueEmis, recent] = await Promise.all([
     periodTotals(workspace, from, to),
     monthlySeries(workspace, trendFrom, to),
-    cashFlow(workspace, from, to, accounts),
     spendingByCategory(workspace, from, to),
     openEmis(workspace, { $gte: now, $lte: addDays(now, 30) }),
     openEmis(workspace, { $lt: now }, 50),
     Transaction.find({ workspace }).sort({ date: -1, createdAt: -1 }).limit(8).populate("account toAccount", "name type"),
   ]);
+  const flow = await cashFlow(workspace, from, to, accounts);
 
   const presentedBills = bills.map(presentBill);
   const overdue = [
@@ -189,7 +187,7 @@ export const getReport = async (ctx, query) => {
   const yearStart = new Date(Date.UTC(to.getUTCFullYear(), 0, 1));
   const { accounts, loans, bills, balances } = await loadBalances(workspace);
 
-  const [totals, monthly, yearly, flow, categories, paymentMethods, emiPayments] = await Promise.all([
+  const [totals, monthly, yearly, flow, categories, paymentMethods, emiPayments, yearToDate] = await Promise.all([
     periodTotals(workspace, from, to),
     monthlySeries(workspace, from, to),
     groupedTotals(workspace, new Date(0), to, "%Y"),
@@ -197,6 +195,7 @@ export const getReport = async (ctx, query) => {
     spendingByCategory(workspace, from, to),
     paymentMethodBreakdown(workspace, from, to),
     LoanPayment.find({ workspace, date: { $gte: from, $lte: to } }).sort({ date: 1 }).populate("loan", "name type").populate("account", "name"),
+    periodTotals(workspace, yearStart, to),
   ]);
 
   return {
@@ -205,7 +204,7 @@ export const getReport = async (ctx, query) => {
     balances,
     monthly,
     yearly,
-    yearToDate: await periodTotals(workspace, yearStart, to),
+    yearToDate,
     accounts: accounts.map((a) => ({ name: a.name, type: a.type, balance: a.balance })),
     cashFlow: flow,
     loanLiabilities: loans.filter((l) => l.type === "borrowed").map(loanRow),

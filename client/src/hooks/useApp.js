@@ -56,7 +56,7 @@ export const useLoader = (load, deps) => {
   useEffect(() => {
     reload();
   }, [reload]);
-  return { data, error, reload };
+  return { data, error, reload, loading: data == null && !error };
 };
 
 // Whether the workspace plan includes a feature

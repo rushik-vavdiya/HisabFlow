@@ -12,5 +12,14 @@ export default defineConfig(({ mode }) => {
       strictPort: true,
       proxy: { "/api": { target: env.API_URL || "http://localhost:5100", changeOrigin: true } },
     },
+    preview: {
+      port: Number(env.CLIENT_PORT) || 5200,
+      strictPort: true,
+      proxy: { "/api": { target: env.API_URL || "http://localhost:5100", changeOrigin: true } },
+    },
+    build: {
+      target: "es2022",
+      modulePreload: { polyfill: false },
+    },
   };
 });

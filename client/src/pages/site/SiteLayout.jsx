@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { ArrowUpRight, Menu, Moon, Sun, X } from "lucide-react";
-import { Logo } from "../../components/layout/AppLayout.jsx";
+import { Logo } from "../../components/layout/Logo.jsx";
 import { toggleTheme } from "../../hooks/usePreferences.js";
 import { useMagnetic, useReveal } from "../../hooks/useMotion.js";
 
@@ -73,9 +73,16 @@ export const Bento = ({ as: Tag = "div", className = "", children, tone = "surfa
     coral: "bg-coral text-white",
   };
   const move = (e) => {
-    const r = e.currentTarget.getBoundingClientRect();
-    e.currentTarget.style.setProperty("--x", `${e.clientX - r.left}px`);
-    e.currentTarget.style.setProperty("--y", `${e.clientY - r.top}px`);
+    const node = e.currentTarget;
+    const x = e.clientX;
+    const y = e.clientY;
+    if (node._spotFrame) return;
+    node._spotFrame = requestAnimationFrame(() => {
+      node._spotFrame = 0;
+      const r = node.getBoundingClientRect();
+      node.style.setProperty("--x", `${x - r.left}px`);
+      node.style.setProperty("--y", `${y - r.top}px`);
+    });
   };
   return (
     <Tag onPointerMove={move} className={`spot group/bento relative overflow-hidden rounded-3xl transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:shadow-lift ${tones[tone]} ${className}`} {...props}>
@@ -138,10 +145,17 @@ export const SiteLayout = () => {
   }, [pathname]);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    let frame = 0;
+    const onScroll = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        setScrolled(window.scrollY > 24);
+      });
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => { window.removeEventListener("scroll", onScroll); cancelAnimationFrame(frame); };
   }, []);
 
   const navLink = ({ isActive }) => `wipe pb-0.5 text-[14px] transition-colors ${isActive ? "text-stone-900" : "text-stone-500 hover:text-stone-900"}`;

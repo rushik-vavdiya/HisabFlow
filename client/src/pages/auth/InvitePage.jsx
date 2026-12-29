@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { Button } from "../../components/common/ui.jsx";
-import { Logo } from "../../components/layout/AppLayout.jsx";
+import { Logo } from "../../components/layout/Logo.jsx";
 import { fetchWorkspaces, selectWorkspace, workspaceApi } from "../../features/workspace/workspaceSlice.js";
 import { setWorkspaceId } from "../../services/api.js";
 import { runAction } from "../../hooks/useApp.js";

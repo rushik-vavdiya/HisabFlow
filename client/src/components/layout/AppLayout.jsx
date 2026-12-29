@@ -1,11 +1,11 @@
-import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { ArrowLeftRight, Check, ChevronDown, ChevronsUpDown, Eye, EyeOff, Lock, House, Landmark, LogOut, Menu, Moon, PanelLeftClose, PanelLeftOpen, Plus, Receipt, Search, Settings, Sun, TrendingDown, TrendingUp, X } from "lucide-react";
 
 import { ADMIN_ITEM, NAV_GROUPS } from "./navigation.js";
 import { NotificationBell } from "./NotificationBell.jsx";
-import { CommandPalette } from "./CommandPalette.jsx";
+import { Logo } from "./Logo.jsx";
 import { logout } from "../../features/auth/authSlice.js";
 import { fetchAccounts } from "../../features/accounts/accountSlice.js";
 import { fetchWorkspaces, selectCurrentWorkspace, selectWorkspace, workspaceApi } from "../../features/workspace/workspaceSlice.js";
@@ -13,27 +13,16 @@ import { setWorkspaceId } from "../../services/api.js";
 import { fetchSubscription } from "../../features/subscriptions/subscriptionSlice.js";
 import { notifyDataChanged, useCan, useDismiss, useFeature } from "../../hooks/useApp.js";
 import { setPreference, toggleTheme, usePreferences } from "../../hooks/usePreferences.js";
-import { FormModal } from "../forms/FormFields.jsx";
-import { TransactionForm } from "../forms/TransactionForm.jsx";
-import { TransferForm } from "../forms/AccountForms.jsx";
-import { BillForm } from "../../pages/bills/BillForms.jsx";
 import { Avatar, Button, IconButton, PageSkeleton } from "../common/ui.jsx";
 import { label } from "../../utils/format.js";
 
-export const LogoMark = ({ className = "size-7" }) => (
-  <svg viewBox="0 0 32 32" className={`group/logo shrink-0 ${className}`} aria-hidden="true">
-    <rect width="32" height="32" rx="9" className="fill-stone-900" />
-    <path d="M10.5 8v16M21.5 8v16M10.5 16h11" fill="none" strokeWidth="2.6" strokeLinecap="round" className="stroke-canvas" />
-    <circle cx="25" cy="7" r="3" className="fill-coral transition-transform duration-500 group-hover/logo:translate-y-[2px]" />
-  </svg>
-);
+const CommandPalette = lazy(() => import("./CommandPalette.jsx").then((module) => ({ default: module.CommandPalette })));
+const FormModal = lazy(() => import("../forms/FormFields.jsx").then((module) => ({ default: module.FormModal })));
+const TransactionForm = lazy(() => import("../forms/TransactionForm.jsx").then((module) => ({ default: module.TransactionForm })));
+const TransferForm = lazy(() => import("../forms/AccountForms.jsx").then((module) => ({ default: module.TransferForm })));
+const BillForm = lazy(() => import("../../pages/bills/BillForms.jsx").then((module) => ({ default: module.BillForm })));
 
-export const Logo = ({ compact, light }) => (
-  <div className={`flex items-center gap-2.5 ${light ? "text-white" : "text-stone-900"}`}>
-    <LogoMark />
-    {!compact && <span className="font-display text-[21px] font-extrabold leading-none tracking-[-0.03em]">Hisab<em className="not-italic text-brand-600">flow</em></span>}
-  </div>
-);
+export { Logo, LogoMark } from "./Logo.jsx";
 
 const Popover = ({ trigger, children, align = "right", width = "w-60" }) => {
   const [open, setOpen] = useState(false);
@@ -132,6 +121,13 @@ export const AppLayout = () => {
   const activePage = pages.find((p) => location.pathname === p.to || location.pathname.startsWith(`${p.to}/`));
   useEffect(() => { document.title = activePage ? `${activePage.label} · HisabFlow` : "HisabFlow"; }, [activePage]);
   useEffect(() => { window.scrollTo(0, 0); }, [location.pathname]);
+  useEffect(() => {
+    import("./CommandPalette.jsx");
+    import("../forms/FormFields.jsx");
+    import("../forms/TransactionForm.jsx");
+    import("../forms/AccountForms.jsx");
+    import("../../pages/bills/BillForms.jsx");
+  }, []);
 
   const switchTo = (id) => {
     setWorkspaceId(id);
@@ -254,12 +250,12 @@ export const AppLayout = () => {
         <button type="button" onClick={() => setMenuOpen(true)} className="flex flex-col items-center gap-0.5 text-[11px] font-semibold text-stone-500"><Menu className="size-5" /> Menu</button>
       </nav>
 
-      <CommandPalette open={searching} onClose={() => setSearching(false)} pages={pages} actions={actions} />
-      {(quick === "income" || quick === "expense") && <TransactionForm open type={quick} onClose={closeQuick} onSaved={quickSaved} />}
-      {quick === "transfer" && <TransferForm onClose={closeQuick} onSaved={quickSaved} />}
-      {quick === "bill" && <BillForm onClose={closeQuick} onSaved={quickSaved} />}
+      {searching && <Suspense fallback={null}><CommandPalette open={searching} onClose={() => setSearching(false)} pages={pages} actions={actions} /></Suspense>}
+      {(quick === "income" || quick === "expense") && <Suspense fallback={null}><TransactionForm open type={quick} onClose={closeQuick} onSaved={quickSaved} /></Suspense>}
+      {quick === "transfer" && <Suspense fallback={null}><TransferForm onClose={closeQuick} onSaved={quickSaved} /></Suspense>}
+      {quick === "bill" && <Suspense fallback={null}><BillForm onClose={closeQuick} onSaved={quickSaved} /></Suspense>}
 
-      <FormModal open={creating} title="New workspace" onClose={() => setCreating(false)} success="Workspace created"
+      {creating && <Suspense fallback={null}><FormModal open={creating} title="New workspace" onClose={() => setCreating(false)} success="Workspace created"
         fields={[
           { name: "name", label: "Workspace name", full: true },
           { name: "type", label: "Type", type: "select", default: "personal", options: [{ value: "personal", label: "Personal" }, { value: "business", label: "Business" }], full: true },
@@ -269,7 +265,7 @@ export const AppLayout = () => {
           setWorkspaceId(workspace.id);
           await dispatch(fetchWorkspaces());
           switchTo(workspace.id);
-        }} />
+        }} /></Suspense>}
     </div>
   );
 };

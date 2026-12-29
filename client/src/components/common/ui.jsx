@@ -3,7 +3,7 @@ import { ArrowLeft, Loader2 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { formatMoney, label } from "../../utils/format.js";
 import { usePreferences } from "../../hooks/usePreferences.js";
-import { useCountUp } from "../../hooks/useMotion.js";
+import { useCountUp, useCountUpText } from "../../hooks/useMotion.js";
 
 const BUTTONS = {
   primary: "bg-stone-900 text-canvas shadow-[inset_0_1px_0_rgb(255_255_255/0.12)] hover:bg-stone-800 hover:shadow-lift",
@@ -73,9 +73,16 @@ export const Money = ({ value, tone = "neutral", className = "" }) => {
   return <span className={`tabular-nums ${TONES[tone]} ${className}`}>{privacy ? "₹ ••••" : formatMoney(value)}</span>;
 };
 
-export const CountUp = ({ value }) => useCountUp(value).toLocaleString("en-IN");
+export const CountUp = ({ value }) => {
+  const ref = useCountUpText(value, (n) => n.toLocaleString("en-IN"));
+  return <span ref={ref} />;
+};
 
-export const AnimatedMoney = ({ value, ...props }) => <Money value={useCountUp(value)} {...props} />;
+export const AnimatedMoney = ({ value, tone = "neutral", className = "" }) => {
+  const { privacy } = usePreferences();
+  const ref = useCountUpText(privacy ? 0 : value, (n) => (privacy ? "₹ ••••" : formatMoney(n)));
+  return <span ref={ref} className={`tabular-nums ${TONES[tone]} ${className}`} />;
+};
 
 const ICON_TONES = {
   income: "bg-emerald-50 text-emerald-700",

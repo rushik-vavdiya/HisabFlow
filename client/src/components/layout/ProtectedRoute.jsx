@@ -48,6 +48,13 @@ export const ProtectedRoute = ({ needWorkspace = true }) => {
     if (user && !loaded) dispatch(fetchWorkspaces());
   }, [dispatch, user, loaded]);
 
+  useEffect(() => {
+    if (!user) return undefined;
+    import("./AppLayout.jsx");
+    import("../../pages/dashboard/DashboardPage.jsx");
+    return undefined;
+  }, [user]);
+
   if (!ready) return <Spinner />;
   if (!user) return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
   if (!needWorkspace) return <Outlet />;

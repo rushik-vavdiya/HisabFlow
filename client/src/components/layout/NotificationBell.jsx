@@ -21,9 +21,11 @@ export const NotificationBell = () => {
   const ref = useDismiss(open, close);
 
   useEffect(() => {
-    dispatch(fetchNotifications());
-    const timer = setInterval(() => dispatch(fetchNotifications()), 60000);
-    return () => clearInterval(timer);
+    const load = () => { if (!document.hidden) dispatch(fetchNotifications()); };
+    load();
+    const timer = setInterval(load, 60000);
+    document.addEventListener("visibilitychange", load);
+    return () => { clearInterval(timer); document.removeEventListener("visibilitychange", load); };
   }, [dispatch]);
 
   const openItem = async (item) => {
