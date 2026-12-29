@@ -19,16 +19,16 @@ const ViewAll = ({ to }) => <Link to={to} className="link text-xs">View all</Lin
 
 // Accounts in a row, each with its balance
 const AccountCards = ({ accounts, canAdd }) => (
-  <div className="mb-4 flex gap-3 overflow-x-auto pb-1">
+  <div className="stagger mb-5 flex gap-3 overflow-x-auto pb-2">
     {accounts.map((a) => (
-      <Link key={a.id} to={`/accounts/${a.id}`} className="surface lift w-56 shrink-0 px-4 py-3">
+      <Link key={a.id} to={`/accounts/${a.id}`} className="surface lift w-60 shrink-0 px-5 py-4">
         <p className="truncate text-[13px] font-semibold text-stone-900">{a.name}</p>
         <p className="text-xs capitalize text-stone-500">{a.type.replace("_", " ")}{a.accountNumber && ` · ${a.accountNumber.slice(-4)}`}</p>
-        <Money value={a.type === "credit_card" ? a.outstanding : a.balance} className="mt-3 block text-lg font-semibold" />
+        <Money value={a.type === "credit_card" ? a.outstanding : a.balance} className="mt-4 block text-xl font-medium tracking-tight" />
       </Link>
     ))}
     {canAdd && (
-      <Link to="/accounts" className="flex w-36 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-dashed border-stone-300 text-[13px] text-stone-500 transition-colors hover:border-brand-500 hover:text-brand-600">
+      <Link to="/accounts" className="flex w-36 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-dashed border-stone-300 text-[13px] text-stone-500 transition-colors hover:border-brand-500 hover:text-brand-600">
         <Plus className="size-4" /> Add account
       </Link>
     )}
@@ -93,11 +93,14 @@ const Row = ({ name, value, tone, to, strong }) => {
   return to ? <Link to={to} className={`${cls} hover:bg-stone-50`}>{body}</Link> : <div className={cls}>{body}</div>;
 };
 
+const greeting = () => { const h = new Date().getHours(); return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening"; };
+
 export const DashboardPage = () => {
   const dispatch = useDispatch();
   const can = useCan();
   const { summary, error } = useSelector((state) => state.dashboard);
   const accounts = useSelector((state) => state.accounts.list.items);
+  const user = useSelector((state) => state.auth.user);
   const [range, setRange] = useState({ range: "this_month" });
   const [selected, setSelected] = useState(null);
   const [quick, setQuick] = useState(null);
@@ -123,7 +126,7 @@ export const DashboardPage = () => {
 
   return (
     <>
-      <PageHeader title="Overview" subtitle={`${formatDate(summary.range.from)} – ${formatDate(summary.range.to)}`}>
+      <PageHeader title={`${greeting()}${user?.name ? `, ${user.name.split(" ")[0]}` : ""}.`} subtitle={`Your ledger for ${formatDate(summary.range.from)} – ${formatDate(summary.range.to)}`}>
         <DateRangeFilter value={range} onChange={setRange} />
       </PageHeader>
 
@@ -131,10 +134,12 @@ export const DashboardPage = () => {
       {can("record") && <QuickActions onPick={setQuick} />}
 
       <div className="mb-5 grid gap-5 xl:grid-cols-[1.25fr_1fr]">
-        <section className="surface flex flex-col justify-center px-6 py-5">
-          <p className="eyebrow">Net worth</p>
-          <AnimatedMoney value={balances.netWorth} className="mt-1 block text-4xl font-semibold tracking-tight" />
-          <dl className="mt-5 grid grid-cols-3 divide-x divide-stone-200 border-t border-stone-200 pt-4">
+        <section className="grain relative flex flex-col justify-center overflow-hidden rounded-2xl bg-night px-7 py-7 text-paper shadow-lift">
+          <div aria-hidden="true" className="absolute inset-0 opacity-[0.06] [background-image:repeating-linear-gradient(to_bottom,transparent_0_31px,currentColor_31px_32px)]" />
+          <span aria-hidden="true" className="display pointer-events-none absolute -right-2 -top-6 text-[160px] italic leading-none text-white/[0.04]">₹</span>
+          <p className="eyebrow relative text-paper/50!">Net worth</p>
+          <AnimatedMoney value={balances.netWorth} tone="inherit" className="relative mt-3 block text-[44px] font-medium leading-none tracking-tight text-paper sm:text-[52px]" />
+          <dl className="relative mt-7 grid grid-cols-3 divide-x divide-white/10 border-t border-white/10 pt-5 [&_.eyebrow]:text-paper/50! [&_dd]:text-paper! [&_span]:text-paper!">
             {[["Assets", <Money value={balances.totalAssets} />], ["Liabilities", <Money value={balances.totalLiabilities} />], ["Savings rate", `${savingsRate}%`]].map(([name, value]) => (
               <div key={name} className="px-4 first:pl-0">
                 <dt className="eyebrow">{name}</dt>

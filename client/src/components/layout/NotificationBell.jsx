@@ -36,7 +36,7 @@ export const NotificationBell = () => {
   return (
     <div className="relative" ref={ref}>
       <IconButton icon={Bell} label="Notifications" onClick={() => { setOpen(!open); dispatch(fetchNotifications()); }}>
-        {unread > 0 && <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#e11d48] px-1 text-[10px] font-semibold text-white ring-2 ring-canvas">{unread > 9 ? "9+" : unread}</span>}
+        {unread > 0 && <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-coral px-1 text-[10px] font-semibold text-white ring-2 ring-canvas">{unread > 9 ? "9+" : unread}</span>}
       </IconButton>
       {open && (
         <div className="fixed inset-x-3 top-16 z-40 animate-pop overflow-hidden rounded-2xl border border-stone-200 bg-surface shadow-pop sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-96">

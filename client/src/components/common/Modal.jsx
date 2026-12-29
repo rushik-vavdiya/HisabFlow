@@ -19,11 +19,11 @@ export const Modal = ({ open, title, onClose, children, wide }) => {
 
   if (!open) return null;
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-end justify-center animate-fade bg-[#0a1128]/55 p-0 sm:items-center sm:p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div role="dialog" aria-modal="true" aria-label={title} className={`max-h-[92vh] w-full animate-sheet overflow-y-auto rounded-t-lg border border-stone-200 bg-surface shadow-pop sm:rounded-lg ${wide ? "sm:max-w-3xl" : "sm:max-w-lg"}`}>
+    <div className="fixed inset-0 z-50 flex items-end justify-center animate-fade bg-stone-950/45 p-0 backdrop-blur-[3px] dark:bg-black/60 sm:items-center sm:p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div role="dialog" aria-modal="true" aria-label={title} className={`max-h-[92vh] w-full animate-sheet overflow-y-auto rounded-t-3xl border border-stone-200 bg-surface shadow-pop sm:rounded-2xl ${wide ? "sm:max-w-3xl" : "sm:max-w-lg"}`}>
         <div className="sticky top-0 bg-surface z-10 flex items-center justify-between border-b border-stone-200 px-6 py-4">
-          <h2 className="text-base font-bold text-stone-900">{title}</h2>
-          <button type="button" onClick={onClose} aria-label="Close" className="rounded-md p-1.5 text-stone-500 transition-colors hover:bg-stone-100 hover:text-stone-900"><X className="size-4" /></button>
+          <h2 className="display text-[28px] leading-none text-stone-900">{title}</h2>
+          <button type="button" onClick={onClose} aria-label="Close" className="rounded-full p-2 text-stone-500 transition-all duration-300 hover:rotate-90 hover:bg-stone-100 hover:text-stone-900"><X className="size-4" /></button>
         </div>
         <div className="p-6">{children}</div>
       </div>

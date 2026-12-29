@@ -22,10 +22,10 @@ export const formatPrice = (value) => formatMoney(value).replace(/\.00$/, "");
 export const CycleToggle = ({ value, onChange, plans }) => {
   const best = Math.max(0, ...plans.map(saving));
   return (
-    <div role="group" aria-label="Billing cycle" className="inline-flex gap-1 rounded-lg border border-stone-200 bg-stone-100 p-1">
+    <div role="group" aria-label="Billing cycle" className="inline-flex gap-1 rounded-full border border-stone-200 bg-stone-100 p-1">
       {["monthly", "yearly"].map((cycle) => (
         <button key={cycle} type="button" aria-pressed={value === cycle} onClick={() => onChange(cycle)}
-          className={`h-8 rounded-md px-4 text-[13px] font-medium transition-colors ${value === cycle ? "bg-surface text-stone-900 shadow-sm" : "text-stone-600 hover:text-stone-900"}`}>
+          className={`h-8 rounded-full px-4 text-[13px] font-medium transition-all duration-300 ${value === cycle ? "bg-stone-900 text-canvas shadow-sm" : "text-stone-600 hover:text-stone-900"}`}>
           {cycle === "monthly" ? "Monthly" : `Yearly${best > 0 ? ` · save ${best}%` : ""}`}
         </button>
       ))}
@@ -41,13 +41,13 @@ export const PlanCards = ({ plans, cycle, features = PLAN_FEATURES, action, high
       const inherits = previous && plan.features.includes(`Everything in ${previous.name}`) && (previous.access || []).every((key) => plan.access?.includes(key));
       const included = Object.keys(features).filter((key) => plan.access?.includes(key) && !(inherits && previous.access?.includes(key)));
       return (
-        <section key={plan.id} className={`flex flex-col p-6 ${highlight === plan.code ? "shadow-[inset_0_3px_0_var(--color-brand-600)]" : ""}`}>
+        <section key={plan.id} className={`relative flex flex-col p-7 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:shadow-lift ${highlight === plan.code ? "border-stone-900! ring-1 ring-stone-900" : ""}`}>
           <div className="flex items-center justify-between gap-2">
             <h3 className="text-base font-semibold text-stone-900">{plan.name}</h3>
-            {highlight === plan.code && <span className="text-xs font-medium text-link">Recommended</span>}
+            {highlight === plan.code && <span className="rotate-3 rounded-full bg-coral px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-white">Most picked</span>}
           </div>
           <p className="mt-1 min-h-10 text-[13px] text-stone-500">{plan.description}</p>
-          <p className="mt-4 text-4xl font-semibold tracking-tight text-stone-900">
+          <p className="display mt-5 text-[52px] text-stone-900">
             {formatPrice(price)}
             <span className="font-sans text-xs font-normal tracking-normal text-stone-500"> / {cycle === "yearly" && price > 0 ? "year" : "month"}</span>
           </p>

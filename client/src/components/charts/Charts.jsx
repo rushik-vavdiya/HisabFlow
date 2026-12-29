@@ -4,12 +4,12 @@ import { formatCompact, formatMoney } from "../../utils/format.js";
 import { usePreferences } from "../../hooks/usePreferences.js";
 import { EmptyState, Money } from "../common/ui.jsx";
 
-export const COLORS = { income: "#1d4e89", expense: "#b5654a", neutral: "#8b939d", accent: "#3f7d68", warn: "#a9812f" };
-export const PIE = ["#1d4e89", "#b5654a", "#a9812f", "#3f7d68", "#6d6a86", "#8b939d"];
+export const COLORS = { income: "#2c6a4a", expense: "#d4512a", neutral: "#9a9384", accent: "#3d6b8c", warn: "#e0a526" };
+export const PIE = ["#2c6a4a", "#d4512a", "#e0a526", "#3d6b8c", "#8a6a9c", "#9a9384"];
 
 const tooltip = {
   formatter: (value) => formatMoney(value),
-  contentStyle: { borderRadius: 6, fontSize: 12, padding: "10px 14px", background: "var(--color-surface)", border: "1px solid var(--color-stone-200)", color: "var(--color-stone-900)", boxShadow: "var(--shadow-pop)" },
+  contentStyle: { borderRadius: 12, fontSize: 12, padding: "10px 14px", background: "var(--color-surface)", border: "1px solid var(--color-stone-200)", color: "var(--color-stone-900)", boxShadow: "var(--shadow-pop)" },
   labelStyle: { color: "var(--color-stone-500)", marginBottom: 4, fontWeight: 600 },
   cursor: { fill: "var(--color-stone-100)", radius: 3 },
 };

@@ -54,8 +54,8 @@ export const CommandPalette = ({ open, onClose, pages, actions }) => {
   };
 
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-start justify-center animate-fade bg-black/40 p-4 pt-[12vh]" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div role="dialog" aria-modal="true" aria-label="Search" className="w-full max-w-xl animate-sheet overflow-hidden rounded-xl border border-stone-200 bg-surface shadow-pop">
+    <div className="fixed inset-0 z-50 flex items-start justify-center animate-fade bg-stone-950/40 p-4 pt-[12vh] backdrop-blur-[3px]" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div role="dialog" aria-modal="true" aria-label="Search" className="w-full max-w-xl animate-sheet overflow-hidden rounded-2xl border border-stone-200 bg-surface shadow-pop">
         <div className="flex items-center gap-3 border-b border-stone-100 px-4">
           {loading ? <Loader2 className="size-5 animate-spin text-brand-500" /> : <Search className="size-5 text-stone-400" />}
           <input autoFocus value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={onKeyDown} aria-label="Search HisabFlow"
@@ -66,9 +66,9 @@ export const CommandPalette = ({ open, onClose, pages, actions }) => {
           {entries.length === 0 && <p className="py-10 text-center text-sm text-stone-500">{loading || (query.trim().length >= 2 && term !== query.trim()) ? "Searching…" : "No matches found"}</p>}
           {entries.map((entry, index) => (
             <div key={entry.key}>
-              {entry.group !== entries[index - 1]?.group && <p className="px-3 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-wider text-stone-400">{entry.group}</p>}
+              {entry.group !== entries[index - 1]?.group && <p className="px-3 pb-1 pt-3 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-stone-400">{entry.group}</p>}
               <button type="button" data-index={index} onMouseEnter={() => setActive(index)} onClick={() => choose(entry)}
-                className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm ${index === active ? "bg-stone-100 text-stone-900" : "text-stone-700"}`}>
+                className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm transition-all duration-200 ${index === active ? "bg-stone-900 pl-4 text-canvas" : "text-stone-700"}`}>
                 {entry.icon && <entry.icon className="size-4 shrink-0" />}
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-medium">{entry.title}</span>

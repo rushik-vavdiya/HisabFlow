@@ -22,7 +22,7 @@ export const LoginPage = () => {
   };
 
   return (
-    <AuthShell title="Welcome back" subtitle="Log in to manage your finances." footer={<>New to HisabFlow? <Link className={linkClass} to="/register" state={location.state}>Create an account</Link></>}>
+    <AuthShell title="Welcome back." subtitle="Pick up your ledger where you left it." quote={["The books are", "where you left them."]} footer={<>New to HisabFlow? <Link className={linkClass} to="/register" state={location.state}>Create an account</Link></>}>
       <AppForm block fields={[emailField, { name: "password", label: "Password", type: "password", full: true, autoComplete: "current-password" }]} onSubmit={handleLogin} submitLabel="Log in">
         <Link to="/forgot-password" className={`block text-sm ${linkClass}`}>Forgot password?</Link>
       </AppForm>
@@ -34,8 +34,8 @@ export const RegisterPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
   return (
-    <AuthShell title="Create your account" subtitle="Start tracking income, expenses and loans." footer={<>Already have an account? <Link className={linkClass} to="/login" state={location.state}>Log in</Link></>}>
-      <AppForm
+    <AuthShell step={1} title="Open your ledger." subtitle="Free to start. No card needed." quote={["A fresh page", "for your hisab."]} footer={<>Already have an account? <Link className={linkClass} to="/login" state={location.state}>Log in</Link></>}>
+      <AppForm block
         fields={[{ name: "name", label: "Full name", full: true, autoComplete: "name" }, emailField, { name: "phone", label: "Phone (optional)", type: "tel", required: false, full: true }, passwordField()]}
         submitLabel="Create account" success="Check your email for the verification code"
         onSubmit={async (body) => {
@@ -50,7 +50,7 @@ export const VerifyEmailPage = () => {
   const dispatch = useDispatch();
   const email = useLocation().state?.email || "";
   return (
-    <AuthShell title="Verify your email" subtitle="Enter the code we sent to your inbox.">
+    <AuthShell step={2} title="Check your inbox." subtitle="Enter the 6-digit code we just sent you." quote={["One small code,", "then you're in."]}>
       <AppForm block fields={[emailField, otpField]} defaults={{ email }} submitLabel="Verify" success="Email verified"
         onSubmit={async (body) => {
           const result = await dispatch(verifyEmail(body));
@@ -68,7 +68,7 @@ export const ForgotPasswordPage = () => {
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   return (
-    <AuthShell title={email ? "Reset password" : "Forgot password"} subtitle={email ? `If ${email} has an account, we sent a reset code.` : "We'll email you a reset code."}
+    <AuthShell quote={["Locked out?", "It happens to everyone."]} title={email ? "Set a new password." : "Forgot it? No problem."} subtitle={email ? `If ${email} has an account, we sent a reset code.` : "We'll email you a reset code."}
       footer={<Link className={linkClass} to="/login">Back to login</Link>}>
       {email ? (
         <AppForm block key="reset" fields={[otpField, passwordField("password", "New password")]} submitLabel="Reset password" success="Password changed. Please log in."

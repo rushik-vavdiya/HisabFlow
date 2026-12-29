@@ -6,10 +6,10 @@ import { usePreferences } from "../../hooks/usePreferences.js";
 import { useCountUp } from "../../hooks/useMotion.js";
 
 const BUTTONS = {
-  primary: "bg-brand-600 text-white hover:bg-brand-500",
-  secondary: "border border-stone-300 bg-surface text-stone-800 hover:bg-stone-50",
-  danger: "bg-[#d63b25] text-white hover:bg-[#bb2f1b]",
-  success: "bg-[#1f6b4a] text-white hover:bg-[#18563b]",
+  primary: "bg-stone-900 text-canvas shadow-[inset_0_1px_0_rgb(255_255_255/0.12)] hover:bg-stone-800 hover:shadow-lift",
+  secondary: "border border-stone-200 bg-surface text-stone-800 shadow-xs hover:border-stone-300 hover:bg-stone-50",
+  danger: "bg-[#c2401f] text-white hover:bg-[#a83618]",
+  success: "bg-brand-600 text-white hover:bg-brand-500",
   ghost: "text-stone-600 hover:bg-stone-100 hover:text-stone-900",
   soft: "bg-brand-50 text-brand-700 hover:bg-brand-100",
 };
@@ -19,27 +19,27 @@ export const Button = ({ variant = "primary", size = "md", loading, icon: Icon, 
     type="button"
     {...props}
     disabled={props.disabled || loading}
-    className={`inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${size === "sm" ? "h-7 px-2.5 text-xs" : "h-9 px-3.5 text-[13px]"} ${BUTTONS[variant]} ${className}`}
+    className={`group/btn inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full font-medium transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 ${size === "sm" ? "h-7 px-3 text-xs" : "h-9 px-4 text-[13px]"} ${BUTTONS[variant]} ${className}`}
   >
-    {loading ? <Loader2 className="size-4 animate-spin" /> : Icon && <Icon className={size === "sm" ? "size-3.5" : "size-4"} strokeWidth={1.75} />}
+    {loading ? <Loader2 className="size-4 animate-spin" /> : Icon && <Icon className={`transition-transform duration-300 group-hover/btn:rotate-[-8deg] group-hover/btn:scale-110 ${size === "sm" ? "size-3.5" : "size-4"}`} strokeWidth={1.75} />}
     {children}
   </button>
 );
 
 export const IconButton = ({ icon: Icon, label: text, className = "", children, ...props }) => (
   <button type="button" aria-label={text} title={text} {...props}
-    className={`relative inline-flex size-9 items-center justify-center rounded-md text-stone-600 transition-colors hover:bg-stone-100 hover:text-stone-900 ${className}`}>
+    className={`relative inline-flex size-9 items-center justify-center rounded-full text-stone-600 transition-all duration-300 hover:bg-stone-100 hover:text-stone-900 active:scale-90 ${className}`}>
     <Icon className="size-[17px]" strokeWidth={1.75} />
     {children}
   </button>
 );
 
 export const Card = ({ title, subtitle, action, children, className = "" }) => (
-  <section className={`surface min-w-0 p-5 ${className}`}>
+  <section className={`surface min-w-0 p-5 sm:p-6 ${className}`}>
     {(title || action) && (
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="text-[15px] font-semibold text-stone-900">{title}</h2>
+          <h2 className="text-[15px] font-semibold tracking-tight text-stone-900">{title}</h2>
           {subtitle && <p className="mt-0.5 text-xs text-stone-500">{subtitle}</p>}
         </div>
         {action}
@@ -50,16 +50,16 @@ export const Card = ({ title, subtitle, action, children, className = "" }) => (
 );
 
 export const PageHeader = ({ title, subtitle, back, children }) => (
-  <div className="mb-5 animate-fade border-b border-stone-200 pb-4">
+  <div className="mb-7 flex flex-col gap-4 border-b border-stone-200 pb-6">
     {back && (
-      <Link to={back.to} className="mb-2 inline-flex items-center gap-1 text-[13px] text-stone-500 hover:text-stone-900">
-        <ArrowLeft className="size-3.5" /> {back.label}
+      <Link to={back.to} className="group inline-flex w-fit items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-stone-500 hover:text-stone-900">
+        <ArrowLeft className="size-3.5 transition-transform duration-300 group-hover:-translate-x-1" /> {back.label}
       </Link>
     )}
-    <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
-        <h1 className="text-2xl font-semibold leading-tight text-stone-900">{title}</h1>
-        {subtitle && <p className="mt-1 text-sm text-stone-500">{subtitle}</p>}
+        <h1 className="display split-line text-[40px] text-stone-900 sm:text-[48px]"><span>{title}</span></h1>
+        {subtitle && <p className="mt-2 animate-fade text-sm text-stone-500 [animation-delay:200ms]">{subtitle}</p>}
       </div>
       {children && <div className="flex flex-wrap items-center gap-2">{children}</div>}
     </div>
@@ -106,16 +106,17 @@ export const StatCard = ({ title, value, tone = "neutral", hint, raw, trend, to 
   const body = (
     <>
       <p className="eyebrow">{title}</p>
-      <div className="mt-1 flex flex-wrap items-baseline gap-2">
-        <div className="text-xl font-semibold text-stone-900">
+      <div className="mt-3 flex flex-wrap items-baseline gap-2">
+        <div className="text-[26px] font-medium leading-none tracking-tight text-stone-900">
           {!raw ? <AnimatedMoney value={value} tone={tone} /> : typeof value === "number" ? <CountUp value={value} /> : value}
         </div>
         {trend}
       </div>
-      {hint && <p className="mt-0.5 text-xs text-stone-500">{hint}</p>}
+      {hint && <p className="mt-2 text-xs text-stone-500">{hint}</p>}
+      <span className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 origin-left scale-x-0 bg-stone-900 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/stat:scale-x-100" />
     </>
   );
-  const cls = "surface lift block min-w-0 px-4 py-4";
+  const cls = "surface lift group/stat relative block min-w-0 overflow-hidden px-5 py-5";
   return to ? <Link to={to} className={cls}>{body}</Link> : <div className={cls}>{body}</div>;
 };
 
@@ -134,7 +135,7 @@ const BADGES = {
 };
 
 export const Badge = ({ status, children }) => (
-  <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded border border-stone-200 px-2 py-0.5 text-xs font-medium text-stone-700">
+  <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-stone-200 bg-stone-50 px-2.5 py-0.5 text-[11px] font-medium text-stone-700">
     <span className={`size-1.5 shrink-0 rounded-full ${BADGES[status] || GREY}`} />
     {children || label(status)}
   </span>
@@ -146,17 +147,18 @@ export const Spinner = () => (
 
 export const PageSkeleton = () => (
   <div className="space-y-6" role="status" aria-label="Loading">
-    <div className="skeleton h-9 w-56 rounded-md" />
+    <div className="skeleton h-12 w-72 rounded-lg" />
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      {[0, 1, 2, 3].map((i) => <div key={i} className="skeleton h-24 rounded-lg" />)}
+      {[0, 1, 2, 3].map((i) => <div key={i} className="skeleton h-28 rounded-xl" />)}
     </div>
-    <div className="skeleton h-80 rounded-lg" />
+    <div className="skeleton h-80 rounded-xl" />
   </div>
 );
 
 export const EmptyState = ({ title, children }) => (
-  <div className="py-8 text-center">
-    <p className="text-[13px] font-medium text-stone-700">{title}</p>
+  <div className="animate-fade py-10 text-center">
+    <p className="display mx-auto mb-1 text-2xl text-stone-400">—</p>
+    <p className="font-display text-xl italic text-stone-800">{title}</p>
     {children && <div className="mx-auto mt-1 max-w-sm text-[13px] text-stone-500">{children}</div>}
   </div>
 );
@@ -180,7 +182,7 @@ export const Tabs = ({ tabs, value, onChange, className = "mb-5" }) => {
   return (
     <div className={`${className} max-w-full overflow-x-auto border-b border-stone-200`}>
       <div ref={list} role="tablist" className="relative inline-flex gap-5">
-        {pill && <span className="absolute bottom-0 h-0.5 bg-brand-600 transition-all duration-200" style={pill} />}
+        {pill && <span className="absolute bottom-0 h-0.5 rounded-full bg-stone-900 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]" style={pill} />}
         {tabs.map((tab) => (
           <button key={tab.value} type="button" role="tab" aria-selected={value === tab.value} onClick={() => onChange(tab.value)}
             className={`whitespace-nowrap py-2.5 text-[13px] font-medium transition-colors ${value === tab.value ? "text-stone-900" : "text-stone-500 hover:text-stone-900"}`}>
@@ -192,9 +194,9 @@ export const Tabs = ({ tabs, value, onChange, className = "mb-5" }) => {
   );
 };
 
-export const Progress = ({ percent, tone = "bg-brand-600", className = "h-1.5" }) => (
+export const Progress = ({ percent, tone = "bg-brand-500", className = "h-1.5" }) => (
   <div className={`overflow-hidden rounded-full bg-stone-100 ${className}`}>
-    <div className={`h-full origin-left animate-grow-x rounded-full transition-[width] duration-700 ${tone}`} style={{ width: `${Math.min(100, Math.max(0, percent || 0))}%` }} />
+    <div className={`h-full origin-left animate-grow-x rounded-full transition-[width] duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] ${tone}`} style={{ width: `${Math.min(100, Math.max(0, percent || 0))}%` }} />
   </div>
 );
 
@@ -207,10 +209,10 @@ export const Detail = ({ name, children }) => (
 
 export const Avatar = ({ name = "?", className = "size-8 text-[11px]" }) => {
   const initials = name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
-  return <span className={`inline-flex shrink-0 items-center justify-center rounded-full bg-stone-200 font-semibold text-stone-700 ${className}`}>{initials}</span>;
+  return <span className={`inline-flex shrink-0 items-center justify-center rounded-full bg-brand-100 font-semibold text-brand-700 ring-2 ring-canvas ${className}`}>{initials}</span>;
 };
 
-export const Ring = ({ percent, size = 120, stroke = 8, color = "#1d4e89", children }) => {
+export const Ring = ({ percent, size = 120, stroke = 8, color = "var(--color-brand-500)", children }) => {
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
   const value = useCountUp(Math.min(100, Math.max(0, percent || 0)), 1100);
