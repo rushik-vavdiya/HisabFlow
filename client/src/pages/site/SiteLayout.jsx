@@ -4,31 +4,37 @@ import { useSelector } from "react-redux";
 import { Menu, Moon, Sun, X } from "lucide-react";
 import { Logo } from "../../components/layout/AppLayout.jsx";
 import { toggleTheme } from "../../hooks/usePreferences.js";
+import { useReveal } from "../../hooks/useMotion.js";
 
 const LINKS = [["/", "Home"], ["/pricing", "Pricing"], ["/about", "About"], ["/faq", "FAQ"], ["/contact", "Contact"]];
 
 export const Container = ({ className = "", children }) => <div className={`mx-auto w-full max-w-[1600px] px-5 sm:px-8 ${className}`}>{children}</div>;
 
+export const Reveal = ({ children, className = "" }) => {
+  const [ref, visible] = useReveal();
+  return <div ref={ref} className={`reveal ${visible ? "is-visible" : ""} ${className}`}>{children}</div>;
+};
+
 export const CtaLink = ({ to, children, secondary, className = "" }) => (
-  <Link to={to} className={`inline-flex h-10 items-center justify-center rounded-md px-5 text-sm font-medium transition-colors ${secondary ? "border border-stone-300 bg-surface text-stone-800 hover:bg-stone-100" : "bg-ink text-on-ink hover:opacity-85"} ${className}`}>
+  <Link to={to} className={`inline-flex h-10 items-center justify-center rounded-md px-5 text-sm font-medium transition-colors ${secondary ? "border border-stone-300 bg-surface text-stone-800 hover:bg-stone-50" : "bg-brand-600 text-white hover:bg-brand-500"} ${className}`}>
     {children}
   </Link>
 );
 
 export const SectionHead = ({ eyebrow, title, children }) => (
-  <div className="mb-10 max-w-2xl">
+  <Reveal className="mb-8 max-w-2xl">
     <p className="eyebrow">{eyebrow}</p>
-    <h2 className="mt-3 font-serif text-3xl font-semibold leading-tight tracking-tight text-stone-900 sm:text-4xl">{title}</h2>
-    {children && <p className="mt-4 text-[15px] leading-relaxed text-stone-600">{children}</p>}
-  </div>
+    <h2 className="mt-1.5 text-2xl font-semibold leading-tight text-stone-900 sm:text-3xl">{title}</h2>
+    {children && <p className="mt-3 text-[15px] leading-relaxed text-stone-600">{children}</p>}
+  </Reveal>
 );
 
 export const PageIntro = ({ eyebrow, title, children }) => (
-  <section className="border-b border-stone-200">
-    <Container className="py-16 sm:py-20">
+  <section className="border-b border-stone-200 bg-surface">
+    <Container className="py-12 sm:py-16">
       <p className="eyebrow">{eyebrow}</p>
-      <h1 className="mt-3 max-w-3xl font-serif text-4xl font-semibold leading-[1.1] tracking-tight text-stone-900 sm:text-5xl">{title}</h1>
-      {children && <p className="mt-5 max-w-2xl text-base leading-relaxed text-stone-600">{children}</p>}
+      <h1 className="mt-2 max-w-3xl text-3xl font-semibold leading-tight text-stone-900 sm:text-4xl">{title}</h1>
+      {children && <p className="mt-4 max-w-2xl text-base leading-relaxed text-stone-600">{children}</p>}
     </Container>
   </section>
 );
@@ -37,10 +43,10 @@ export const ClosingCta = () => {
   const user = useSelector((state) => state.auth.user);
   return (
     <section className="mt-auto border-t border-stone-200 bg-surface">
-      <Container className="flex flex-col items-start justify-between gap-6 py-14 md:flex-row md:items-center">
+      <Container className="flex flex-col items-start justify-between gap-5 py-10 md:flex-row md:items-center">
         <div>
-          <h2 className="font-serif text-3xl font-semibold tracking-tight text-stone-900">Start with the Free plan.</h2>
-          <p className="mt-2 text-sm text-stone-600">Set up your first account in a few minutes. No card needed.</p>
+          <h2 className="text-2xl font-semibold text-stone-900">Start with the Free plan.</h2>
+          <p className="mt-1 text-sm text-stone-600">Set up your first account in a few minutes. No card needed.</p>
         </div>
         <div className="flex flex-wrap gap-3">
           <CtaLink to={user ? "/dashboard" : "/register"}>{user ? "Open dashboard" : "Create free account"}</CtaLink>
@@ -63,14 +69,14 @@ export const SiteLayout = () => {
     document.title = pathname === "/" ? "HisabFlow · Bookkeeping for homes and small businesses" : `${page || "Page"} · HisabFlow`;
   }, [pathname]);
 
-  const navLink = ({ isActive }) => `text-sm transition-colors ${isActive ? "font-medium text-stone-900 underline decoration-brand-600 underline-offset-8" : "text-stone-600 hover:text-stone-900"}`;
+  const navLink = ({ isActive }) => `text-sm transition-colors ${isActive ? "font-semibold text-stone-900" : "text-stone-600 hover:text-stone-900"}`;
 
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="sticky top-0 z-30 border-b border-stone-200 bg-canvas">
-        <Container className="flex h-16 items-center gap-8">
+      <header className="sticky top-0 z-30 border-b border-stone-200 bg-surface">
+        <Container className="flex h-14 items-center gap-8">
           <Link to="/"><Logo /></Link>
-          <nav className="hidden gap-7 md:flex" aria-label="Main">
+          <nav className="hidden gap-6 md:flex" aria-label="Main">
             {LINKS.map(([to, text]) => <NavLink key={to} to={to} end className={navLink}>{text}</NavLink>)}
           </nav>
           <div className="ml-auto flex items-center gap-2">

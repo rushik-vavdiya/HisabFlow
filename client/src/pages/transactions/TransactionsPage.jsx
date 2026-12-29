@@ -93,7 +93,7 @@ export const TransactionsPage = ({ kind }) => {
           {(activeCount > 0 || search) && <Button variant="ghost" icon={X} onClick={reset}>Clear</Button>}
         </div>
         {showFilters && (
-          <div className="mb-4 grid gap-2 rounded-xl bg-stone-50 p-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mb-4 grid animate-pop gap-2 rounded-2xl border border-stone-200 bg-stone-50 p-3 sm:grid-cols-2 lg:grid-cols-4">
             {!kind && <Select aria-label="Type" options={TRANSACTION_TYPES} placeholder="All types" value={value("type")} onChange={set("type")} />}
             {!kind && <Select aria-label="Direction" options={[{ value: "in", label: "Credit (in)" }, { value: "out", label: "Debit (out)" }]} placeholder="Credit & debit" value={value("direction")} onChange={set("direction")} />}
             <Select aria-label="Account" options={accountOptions} placeholder="All accounts" value={value("account")} onChange={set("account")} />

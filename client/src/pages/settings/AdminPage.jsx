@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { Badge, Button, Card, Money, PageHeader, Spinner, StatCard, Tabs } from "../../components/common/ui.jsx";
+import { Avatar, Badge, Button, Card, EmptyState, Money, PageHeader, Progress, Spinner, StatCard, Tabs } from "../../components/common/ui.jsx";
 import { DataTable, Pagination } from "../../components/tables/DataTable.jsx";
 import { FormModal } from "../../components/forms/FormFields.jsx";
-import { Select, inputClass } from "../../components/forms/Field.jsx";
+import { SearchInput, Select } from "../../components/forms/Field.jsx";
 import { PLAN_FEATURES, priceFor, yearlyPrice } from "../../components/plans/Pricing.jsx";
 import { adminApi } from "../../features/subscriptions/subscriptionSlice.js";
 import { runAction, useLoader } from "../../hooks/useApp.js";
@@ -10,15 +10,22 @@ import { formatDate, formatMoney, label, toRupees } from "../../utils/format.js"
 
 const LIMITS = ["accounts", "loans", "members", "transactionsPerMonth", "bills"];
 
-const AdminList = ({ load, columns, searchable }) => {
+const AdminList = ({ load, columns, card, searchable }) => {
   const [query, setQuery] = useState({ page: 1, search: "" });
   const { data, reload } = useLoader(() => load(query), [query.page, query.search]);
   const act = async (action) => { if (await runAction(action, "Updated")) reload(); };
   return (
-    <Card>
-      {searchable && <input className={`${inputClass} mb-4 sm:max-w-xs`} placeholder="Search" aria-label="Search" value={query.search} onChange={(e) => setQuery({ page: 1, search: e.target.value })} />}
-      {!data ? <Spinner /> : <><DataTable rows={data.items} columns={columns(act)} /><Pagination {...data} onChange={(page) => setQuery({ ...query, page })} /></>}
-    </Card>
+    <div>
+      {searchable && <SearchInput className="mb-4 sm:max-w-sm" placeholder="Search" aria-label="Search" value={query.search} onChange={(e) => setQuery({ page: 1, search: e.target.value })} />}
+      {!data ? <Spinner /> : (
+        <>
+          {!card ? <Card><DataTable rows={data.items} columns={columns(act)} /></Card>
+            : data.items.length === 0 ? <Card><EmptyState title="Nothing found" /></Card>
+            : <div className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-3">{data.items.map((item) => <div key={item.id} className="surface min-w-0 p-4">{card(item, act)}</div>)}</div>}
+          <Pagination {...data} onChange={(page) => setQuery({ ...query, page })} />
+        </>
+      )}
+    </div>
   );
 };
 
@@ -65,6 +72,32 @@ const PlansTab = () => {
   );
 };
 
+// Headline numbers and how workspaces are spread across plans
+const Overview = ({ stats }) => {
+  const total = stats.byPlan.reduce((sum, p) => sum + p.count, 0);
+  return (
+    <>
+      <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <StatCard title="Revenue" value={stats.revenue} />
+        <StatCard title="Users" raw value={stats.users} hint={`${stats.activeUsers} active`} />
+        <StatCard title="Workspaces" raw value={stats.workspaces} />
+        <StatCard title="Subscriptions" raw value={total} />
+      </div>
+      <Card title="Plan spread" subtitle="Subscriptions on each plan" className="mb-5">
+        <ul className="space-y-3">
+          {stats.byPlan.map((p) => (
+            <li key={p.plan} className="grid grid-cols-[7rem_1fr_5rem] items-center gap-3 text-[13px]">
+              <span className="font-medium text-stone-800">{p.plan}</span>
+              <Progress percent={total ? (p.count / total) * 100 : 0} />
+              <span className="text-right text-stone-500">{p.count} · {total ? Math.round((p.count / total) * 100) : 0}%</span>
+            </li>
+          ))}
+        </ul>
+      </Card>
+    </>
+  );
+};
+
 export const AdminPage = () => {
   const [tab, setTab] = useState("users");
   const { data: stats } = useLoader(adminApi.stats, []);
@@ -73,28 +106,40 @@ export const AdminPage = () => {
   return (
     <>
       <PageHeader title="Super admin" subtitle="Platform users, workspaces and subscriptions" />
-      {stats && (
-        <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <StatCard title="Users" raw value={stats.users} hint={`${stats.activeUsers} active`} />
-          <StatCard title="Workspaces" raw value={stats.workspaces} />
-          <StatCard title="Revenue" value={stats.revenue} tone="income" />
-          <StatCard title="Plans in use" raw value={<span className="text-sm">{stats.byPlan.map((p) => `${p.plan}: ${p.count}`).join(" · ")}</span>} />
-        </div>
-      )}
-      <Tabs value={tab} onChange={setTab} tabs={["users", "workspaces", "plans", "subscriptions", "messages"].map((value) => ({ value, label: label(value) }))} />
-      {tab === "users" && <AdminList key="users" searchable load={adminApi.users} columns={(act) => [
-        { key: "name", header: "User", render: (u) => <div><p className="font-medium">{u.name}</p><p className="text-xs text-stone-500">{u.email}</p></div> },
-        { key: "role", header: "Role", render: (u) => <Select aria-label="Role" className="w-40" value={u.role} onChange={(e) => act(() => adminApi.updateUser(u.id, { role: e.target.value }))} options={[{ value: "user", label: "User" }, { value: "super_admin", label: "Super admin" }]} /> },
-        { key: "status", header: "Status", render: (u) => <Badge status={u.isActive ? "active" : "overdue"}>{u.isActive ? "Active" : "Blocked"}</Badge> },
-        { key: "toggle", header: "", align: "right", render: (u) => <Button size="sm" variant="ghost" onClick={() => act(() => adminApi.updateUser(u.id, { isActive: !u.isActive }))}>{u.isActive ? "Block" : "Unblock"}</Button> },
-      ]} />}
-      {tab === "workspaces" && <AdminList key="workspaces" searchable load={adminApi.workspaces} columns={(act) => [
-        { key: "name", header: "Workspace" },
-        { key: "owner", header: "Owner", render: (w) => w.owner?.email },
-        { key: "members", header: "Members" },
-        { key: "status", header: "Status", render: (w) => <Badge status={w.isActive ? "active" : "overdue"}>{w.isActive ? "Active" : "Suspended"}</Badge> },
-        { key: "toggle", header: "", align: "right", render: (w) => <Button size="sm" variant="ghost" onClick={() => act(() => adminApi.updateWorkspace(w.id, !w.isActive))}>{w.isActive ? "Suspend" : "Restore"}</Button> },
-      ]} />}
+      {stats ? <Overview stats={stats} /> : <Spinner />}
+      <Tabs className="mb-4" value={tab} onChange={setTab} tabs={["users", "workspaces", "plans", "subscriptions", "messages"].map((value) => ({ value, label: label(value) }))} />
+      {tab === "users" && <AdminList key="users" searchable load={adminApi.users} card={(u, act) => (
+        <>
+          <div className="flex items-center gap-3">
+            <Avatar name={u.name} className="size-9 text-xs" />
+            <div className="min-w-0 flex-1">
+              <p className="truncate font-semibold text-stone-900">{u.name}</p>
+              <p className="truncate text-xs text-stone-500">{u.email}</p>
+            </div>
+            <Badge status={u.isActive ? "active" : "overdue"}>{u.isActive ? "Active" : "Blocked"}</Badge>
+          </div>
+          <div className="mt-4 flex items-center justify-between gap-3">
+            <Select aria-label="Role" className="w-40" value={u.role} onChange={(e) => act(() => adminApi.updateUser(u.id, { role: e.target.value }))} options={[{ value: "user", label: "User" }, { value: "super_admin", label: "Super admin" }]} />
+            <Button size="sm" variant="secondary" onClick={() => act(() => adminApi.updateUser(u.id, { isActive: !u.isActive }))}>{u.isActive ? "Block" : "Unblock"}</Button>
+          </div>
+        </>
+      )} />}
+      {tab === "workspaces" && <AdminList key="workspaces" searchable load={adminApi.workspaces} card={(w, act) => (
+        <>
+          <div className="flex items-center gap-3">
+            <Avatar name={w.name} className="size-9 text-xs" />
+            <div className="min-w-0 flex-1">
+              <p className="truncate font-semibold text-stone-900">{w.name}</p>
+              <p className="truncate text-xs text-stone-500">{w.owner?.email}</p>
+            </div>
+            <Badge status={w.isActive ? "active" : "overdue"}>{w.isActive ? "Active" : "Suspended"}</Badge>
+          </div>
+          <div className="mt-4 flex items-center justify-between gap-3">
+            <p className="text-[13px] text-stone-500">Members <span className="font-semibold text-stone-900">{w.members}</span></p>
+            <Button size="sm" variant="secondary" onClick={() => act(() => adminApi.updateWorkspace(w.id, !w.isActive))}>{w.isActive ? "Suspend" : "Restore"}</Button>
+          </div>
+        </>
+      )} />}
       {tab === "plans" && <PlansTab />}
       {tab === "messages" && <AdminList key="messages" load={adminApi.messages} columns={(act) => [
         { key: "name", header: "From", render: (m) => <div><p className="font-medium">{m.name}</p><a href={`mailto:${m.email}`} className="link text-xs">{m.email}</a></div> },

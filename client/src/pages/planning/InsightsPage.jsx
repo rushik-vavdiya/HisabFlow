@@ -11,7 +11,7 @@ import { formatDate, formatShortDate } from "../../utils/format.js";
 
 const LEVELS = { danger: [AlertOctagon, "expense"], warn: [AlertTriangle, "warn"], info: [Info, "neutral"], good: [CheckCircle2, "income"] };
 const scoreColor = (score) => (score >= 80 ? COLORS.income : score >= 65 ? COLORS.accent : score >= 45 ? COLORS.warn : COLORS.expense);
-const scoreBar = (score) => (score >= 80 ? "bg-emerald-500" : score >= 65 ? "bg-brand-500" : score >= 45 ? "bg-amber-500" : "bg-red-500");
+const scoreBar = (score) => (score >= 80 ? "bg-emerald-500" : score >= 65 ? "bg-brand-600" : score >= 45 ? "bg-amber-500" : "bg-red-500");
 
 export const InsightsPage = () => {
   const dispatch = useDispatch();

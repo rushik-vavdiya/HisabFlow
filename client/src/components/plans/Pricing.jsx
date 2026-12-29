@@ -22,10 +22,10 @@ export const formatPrice = (value) => formatMoney(value).replace(/\.00$/, "");
 export const CycleToggle = ({ value, onChange, plans }) => {
   const best = Math.max(0, ...plans.map(saving));
   return (
-    <div role="group" aria-label="Billing cycle" className="inline-flex overflow-hidden rounded-md border border-stone-300">
+    <div role="group" aria-label="Billing cycle" className="inline-flex gap-1 rounded-lg border border-stone-200 bg-stone-100 p-1">
       {["monthly", "yearly"].map((cycle) => (
         <button key={cycle} type="button" aria-pressed={value === cycle} onClick={() => onChange(cycle)}
-          className={`h-9 border-l border-stone-300 px-4 text-[13px] font-medium first:border-l-0 ${value === cycle ? "bg-ink text-on-ink" : "bg-surface text-stone-600 hover:bg-stone-100"}`}>
+          className={`h-8 rounded-md px-4 text-[13px] font-medium transition-colors ${value === cycle ? "bg-surface text-stone-900 shadow-sm" : "text-stone-600 hover:text-stone-900"}`}>
           {cycle === "monthly" ? "Monthly" : `Yearly${best > 0 ? ` · save ${best}%` : ""}`}
         </button>
       ))}
@@ -44,10 +44,10 @@ export const PlanCards = ({ plans, cycle, features = PLAN_FEATURES, action, high
         <section key={plan.id} className={`flex flex-col p-6 ${highlight === plan.code ? "shadow-[inset_0_3px_0_var(--color-brand-600)]" : ""}`}>
           <div className="flex items-center justify-between gap-2">
             <h3 className="text-base font-semibold text-stone-900">{plan.name}</h3>
-            {highlight === plan.code && <span className="eyebrow text-link!">Recommended</span>}
+            {highlight === plan.code && <span className="text-xs font-medium text-link">Recommended</span>}
           </div>
           <p className="mt-1 min-h-10 text-[13px] text-stone-500">{plan.description}</p>
-          <p className="mt-4 font-serif text-4xl font-semibold tracking-tight text-stone-900">
+          <p className="mt-4 text-4xl font-semibold tracking-tight text-stone-900">
             {formatPrice(price)}
             <span className="font-sans text-xs font-normal tracking-normal text-stone-500"> / {cycle === "yearly" && price > 0 ? "year" : "month"}</span>
           </p>
@@ -62,7 +62,7 @@ export const PlanCards = ({ plans, cycle, features = PLAN_FEATURES, action, high
           </dl>
           <ul className="mt-4 space-y-2 border-t border-stone-200 pt-4 text-[13px] text-stone-700">
             {[...plan.features, ...included.map((key) => features[key])].map((item) => (
-              <li key={item} className="flex gap-2"><Check className="mt-0.5 size-3.5 shrink-0 text-brand-600" />{item}</li>
+              <li key={item} className="flex gap-2"><Check className="mt-0.5 size-3.5 shrink-0 text-emerald-600" />{item}</li>
             ))}
           </ul>
         </section>
@@ -82,7 +82,7 @@ export const PlanComparison = ({ plans, features = PLAN_FEATURES }) => (
       </thead>
       <tbody className="divide-y divide-stone-100">
         {[["Core bookkeeping", () => true], ["Bills, loans and EMI", () => true], ["Budgets, calendar and reports", () => true], ...Object.entries(features).map(([key, name]) => [name, (p) => p.access?.includes(key)])].map(([name, has]) => (
-          <tr key={name}>
+          <tr key={name} className="transition-colors hover:bg-stone-50">
             <td className="px-5 py-2.5 text-stone-700">{name}</td>
             {plans.map((p) => (
               <td key={p.id} className="px-5 py-2.5 text-center">

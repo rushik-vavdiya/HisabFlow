@@ -9,9 +9,9 @@ export const DataTable = ({ columns, rows, onRowClick, empty = "No records yet",
     <div className="-mx-5 overflow-x-auto">
       <table className="w-full min-w-[640px] text-[13px]">
         <thead>
-          <tr className="border-y border-stone-200 bg-stone-50 text-left text-[11px] uppercase tracking-[0.06em] text-stone-500">
+          <tr className="text-left text-xs text-stone-500">
             {columns.map((column) => (
-              <th key={column.key} className={`whitespace-nowrap px-4 py-2 font-medium first:pl-5 last:pr-5 ${column.align === "right" ? "text-right" : ""}`}>{column.header}</th>
+              <th key={column.key} className={`whitespace-nowrap px-4 border-b border-stone-200 px-3 py-2 font-medium ${column.align === "right" ? "text-right" : ""}`}>{column.header}</th>
             ))}
           </tr>
         </thead>
@@ -20,9 +20,9 @@ export const DataTable = ({ columns, rows, onRowClick, empty = "No records yet",
             <tr key={row[rowKey] ?? index} onClick={onRowClick ? () => onRowClick(row) : undefined}
               tabIndex={onRowClick ? 0 : undefined}
               onKeyDown={onRowClick ? (e) => e.key === "Enter" && e.target === e.currentTarget && onRowClick(row) : undefined}
-              className={`border-b border-stone-100 transition-colors last:border-0 hover:bg-stone-50 ${onRowClick ? "cursor-pointer" : ""}`}>
+              className={`group/row border-b border-stone-100 ${onRowClick ? "cursor-pointer" : ""}`}>
               {columns.map((column) => (
-                <td key={column.key} className={`px-4 py-2.5 first:pl-5 last:pr-5 ${column.align === "right" ? "text-right whitespace-nowrap" : ""}`}>
+                <td key={column.key} className={`px-3 py-2.5 transition-colors group-hover/row:bg-stone-50 ${column.align === "right" ? "text-right whitespace-nowrap" : ""}`}>
                   {column.render ? column.render(row) : row[column.key]}
                 </td>
               ))}

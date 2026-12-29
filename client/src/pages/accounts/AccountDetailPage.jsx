@@ -53,7 +53,7 @@ export const AccountDetailPage = () => {
       <div className="mb-6 grid gap-3 lg:grid-cols-3">
         <section className="surface p-5">
           <p className="eyebrow">{isCard ? "Outstanding" : "Current balance"}</p>
-          <Money value={isCard ? account.outstanding : account.balance} tone={isCard ? "expense" : "neutral"} className="mt-2 block font-serif text-3xl font-semibold tracking-tight" />
+          <Money value={isCard ? account.outstanding : account.balance} tone={isCard ? "expense" : "neutral"} className="mt-2 block text-3xl font-semibold tracking-tight" />
           <dl className="mt-5 grid grid-cols-2 gap-3 border-t border-stone-200 pt-4">
             <Detail name="Opening balance"><Money value={Math.abs(account.openingBalance)} /></Detail>
             <Detail name="Account number">{account.accountNumber || "—"}</Detail>

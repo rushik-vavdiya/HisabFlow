@@ -54,7 +54,7 @@ export const GoalsPage = () => {
                 <Money value={g.savedAmount} className="text-2xl font-semibold tracking-tight" />
                 <span className="text-sm font-semibold text-brand-600">{g.progress}%</span>
               </div>
-              <Progress percent={g.progress} tone={g.status === "achieved" ? "bg-emerald-500" : "bg-brand-500"} className="mt-2 h-1.5" />
+              <Progress percent={g.progress} tone={g.status === "achieved" ? "bg-emerald-500" : "bg-brand-600"} className="mt-2 h-1.5" />
               <div className="mt-3 flex-1 space-y-1 text-xs text-stone-500">
                 <p>Target <Money value={g.targetAmount} />{g.account && ` · ${g.account.name}`}</p>
                 {g.status === "active" && <p>Save <Money value={g.monthlyNeeded} className="font-semibold" /> / month · {g.daysLeft >= 0 ? `${g.daysLeft} days left` : "past deadline"}</p>}

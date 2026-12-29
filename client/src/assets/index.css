@@ -3,120 +3,170 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-sans: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
-  --font-serif: "Source Serif 4", Georgia, serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  --font-sans: "Segoe UI", "Segoe UI", system-ui, sans-serif;
+  --font-mono: Consolas, ui-monospace, Consolas, monospace;
 
-  --radius-md: 3px;
-  --radius-lg: 4px;
-  --radius-xl: 5px;
-  --radius-2xl: 6px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --radius-xl: 6px;
+  --radius-2xl: 8px;
+  --radius-3xl: 8px;
 
-  /* Warm neutral scale */
-  --color-stone-50: #f7f6f2;
-  --color-stone-100: #efede7;
-  --color-stone-200: #e2dfd6;
-  --color-stone-300: #cdc9bd;
-  --color-stone-400: #9a968a;
-  --color-stone-500: #6f6b60;
-  --color-stone-600: #55524a;
-  --color-stone-700: #3f3d37;
-  --color-stone-800: #2b2a26;
-  --color-stone-900: #1b1a17;
-  --color-stone-950: #12110f;
+  --color-stone-50: #f7f8f9;
+  --color-stone-100: #eef0f2;
+  --color-stone-200: #dfe3e7;
+  --color-stone-300: #c6ccd3;
+  --color-stone-400: #8b939d;
+  --color-stone-500: #626b76;
+  --color-stone-600: #4a525c;
+  --color-stone-700: #353c45;
+  --color-stone-800: #232931;
+  --color-stone-900: #171c22;
+  --color-stone-950: #0c0f13;
 
-  /* Deep ledger green */
-  --color-brand-50: #eef3ef;
-  --color-brand-100: #dce7df;
-  --color-brand-200: #b9cfc0;
-  --color-brand-300: #8fb09b;
-  --color-brand-400: #5f8c71;
-  --color-brand-500: #3f6f54;
-  --color-brand-600: #2c5a42;
-  --color-brand-700: #244a36;
-  --color-brand-800: #1d3b2c;
-  --color-brand-900: #172e23;
+  /* One accent: a deep ledger green */
+  --color-brand-50: #eef3f8;
+  --color-brand-100: #dce6f1;
+  --color-brand-200: #bacde2;
+  --color-brand-300: #8aaacb;
+  --color-brand-400: #4f7cad;
+  --color-brand-500: #2b609b;
+  --color-brand-600: #1d4e89;
+  --color-brand-700: #173f70;
+  --color-brand-800: #133359;
+  --color-brand-900: #102a49;
 
-  --color-surface: #fffefb;
-  --color-canvas: #f3f1eb;
-  --color-link: #2c5a42;
-  --color-ink: #1b1a17;
-  --color-on-ink: #fffefb;
+  --color-surface: #ffffff;
+  --color-canvas: #f4f5f6;
+  --color-link: #1d4e89;
+  --color-ink: #171c22;
+  --color-coral: #a8432f;
+  --color-navy: #1d2b3a;
+  --color-on-ink: #ffffff;
 
-  --shadow-xs: none;
-  --shadow-sm: none;
-  --shadow-card: none;
-  --shadow-pop: 0 8px 24px rgb(27 26 23 / 0.12);
+  --shadow-xs: 0 1px 1px rgb(19 24 22 / 0.04);
+  --shadow-sm: 0 1px 2px rgb(19 24 22 / 0.06);
+  --shadow-card: 0 1px 2px rgb(16 24 40 / 0.04);
+  --shadow-lift: 0 2px 8px rgb(16 24 40 / 0.08);
+  --shadow-pop: 0 10px 30px -8px rgb(19 24 22 / 0.18);
 
-  --animate-rise: none;
-  --animate-pop: none;
-  --animate-fade: none;
+  --ease-spring: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-bounce: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  --animate-rise: rise 0.3s var(--ease-spring) backwards;
+  --animate-fade: fade 0.25s ease backwards;
+  --animate-pop: pop 0.3s var(--ease-bounce) backwards;
+  --animate-sheet: sheet 0.25s var(--ease-bounce) backwards;
+  --animate-deal: deal 0.3s var(--ease-bounce) backwards;
+  --animate-slide: slide 0.3s var(--ease-spring) backwards;
+  --animate-grow-x: grow-x 1s var(--ease-spring) backwards;
+  --animate-grow-y: grow-y 0.9s var(--ease-bounce) backwards;
+
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+  @keyframes fade { from { opacity: 0; } }
+  @keyframes pop { from { opacity: 0; transform: scale(0.97); } }
+  @keyframes sheet { from { opacity: 0; transform: translateY(16px); } }
+  @keyframes deal { from { opacity: 0; transform: translateY(8px); } }
+  @keyframes slide { from { opacity: 0; transform: translateY(6px); } }
+  @keyframes shimmer { to { background-position: -200% 0; } }
+  @keyframes grow-x { from { transform: scaleX(0); } }
+  @keyframes grow-y { from { transform: scaleY(0); } }
 }
 
 .dark {
   color-scheme: dark;
-  --color-stone-50: #1f1e1b;
-  --color-stone-100: #262521;
-  --color-stone-200: #33312c;
-  --color-stone-300: #45423b;
-  --color-stone-400: #77736a;
-  --color-stone-500: #9c988d;
-  --color-stone-600: #b8b4a9;
-  --color-stone-700: #cfcbc0;
-  --color-stone-800: #e2dfd6;
-  --color-stone-900: #f1eee6;
+  --color-stone-50: #1c2024;
+  --color-stone-100: #23282d;
+  --color-stone-200: #30363d;
+  --color-stone-300: #434b54;
+  --color-stone-400: #737c87;
+  --color-stone-500: #9aa3ad;
+  --color-stone-600: #bac1c9;
+  --color-stone-700: #d0d5db;
+  --color-stone-800: #e4e7ea;
+  --color-stone-900: #f2f3f5;
   --color-stone-950: #ffffff;
 
-  --color-brand-50: #1d2a22;
-  --color-brand-100: #24362b;
-  --color-brand-200: #33503e;
-  --color-brand-300: #4a7058;
-  --color-brand-600: #4f8466;
-  --color-brand-700: #9cc5ab;
-  --color-brand-800: #bcd8c6;
+  --color-brand-50: #1a2735;
+  --color-brand-100: #203246;
+  --color-brand-200: #2c4766;
+  --color-brand-300: #46688f;
+  --color-brand-700: #a9c6e6;
+  --color-brand-800: #c7daef;
 
-  --color-surface: #1a1917;
-  --color-canvas: #131210;
-  --color-link: #9cc5ab;
-  --color-ink: #f1eee6;
-  --color-on-ink: #1a1917;
-  --shadow-pop: 0 8px 24px rgb(0 0 0 / 0.5);
+  --color-surface: #171a1e;
+  --color-canvas: #101214;
+  --color-link: #8fb8e4;
+  --color-ink: #f2f3f5;
+  --color-on-ink: #141716;
+  --shadow-card: 0 1px 2px rgb(16 24 40 / 0.04);
+  --shadow-pop: 0 10px 30px -8px rgb(0 0 0 / 0.6);
 
-  --color-emerald-50: #1b2a20;
-  --color-emerald-100: #22352a;
-  --color-emerald-700: #8fc9a0;
-  --color-emerald-800: #b2dcbe;
-  --color-red-50: #2e1d1a;
-  --color-red-100: #3d2420;
-  --color-red-600: #e88a7d;
-  --color-red-700: #f0a99f;
-  --color-amber-50: #2c2517;
-  --color-amber-100: #3a301c;
-  --color-amber-700: #e3c27a;
-  --color-sky-50: #1a252b;
-  --color-sky-100: #213039;
-  --color-sky-700: #8fc0d6;
+  --color-emerald-50: #132a21;
+  --color-emerald-100: #17352a;
+  --color-emerald-700: #6fcda2;
+  --color-emerald-800: #a3e2c4;
+  --color-red-50: #2c1a18;
+  --color-red-100: #3d2320;
+  --color-red-600: #ec8b7f;
+  --color-red-700: #f2a097;
+  --color-amber-50: #2b2416;
+  --color-amber-100: #3b301b;
+  --color-amber-700: #e5bf6e;
+  --color-sky-50: #152630;
+  --color-sky-100: #1a303d;
+  --color-sky-700: #8ac4de;
 }
 
 @layer base {
   body {
     @apply bg-canvas text-stone-800 antialiased;
+    font-feature-settings: "kern", "liga";
   }
-  button:not(:disabled), select:not(:disabled) { cursor: pointer; }
-  :focus-visible { outline: 2px solid var(--color-brand-500); outline-offset: 1px; }
+  h1, h2, h3 { text-wrap: balance; }
+  button:not(:disabled), select:not(:disabled), summary { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--color-brand-500); outline-offset: 2px; }
   input:focus-visible, select:focus-visible, textarea:focus-visible { outline: none; }
   * { scrollbar-width: thin; scrollbar-color: var(--color-stone-300) transparent; }
   ::selection { background: var(--color-brand-200); }
 }
 
 @layer components {
-  .surface { @apply rounded-md border border-stone-200 bg-surface; }
+  .surface { @apply rounded-lg border border-stone-200 bg-surface; }
+  .lift { transition: border-color 0.15s ease; }
+  a.lift:hover { border-color: var(--color-stone-400); }
+
+  /* Children arrive one after another */
+  .stagger > * { animation: var(--animate-rise); }
+  .stagger > :nth-child(2) { animation-delay: 40ms; }
+  .stagger > :nth-child(3) { animation-delay: 80ms; }
+  .stagger > :nth-child(4) { animation-delay: 120ms; }
+  .stagger > :nth-child(5) { animation-delay: 160ms; }
+  .stagger > :nth-child(6) { animation-delay: 200ms; }
+  .stagger > :nth-child(n + 7) { animation-delay: 240ms; }
+
   .link { @apply font-medium text-link underline decoration-brand-300 underline-offset-4 hover:decoration-link; }
-  .eyebrow { @apply text-[11px] font-medium uppercase tracking-[0.08em] text-stone-500; }
-  .ledger-strip { @apply grid overflow-hidden rounded-md border border-stone-200 bg-stone-200 gap-px; }
-  .ledger-strip > * { @apply bg-surface; }
+  .eyebrow { @apply text-[13px] font-medium text-stone-500; }
+  .ledger-strip { @apply grid gap-4; }
+  .ledger-strip > * { @apply rounded-lg border border-stone-200 bg-surface; }
+
+  .skeleton {
+    background: linear-gradient(100deg, var(--color-stone-100) 40%, var(--color-stone-50) 50%, var(--color-stone-100) 60%);
+    background-size: 200% 100%;
+    animation: shimmer 1.6s linear infinite;
+  }
+
+  /* Sections that appear while scrolling */
+  .reveal { opacity: 0; transform: translateY(12px); transition: opacity 0.4s var(--ease-spring), transform 0.4s var(--ease-bounce); }
+  .reveal.is-visible { opacity: 1; transform: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .reveal { opacity: 1; transform: none; }
 }

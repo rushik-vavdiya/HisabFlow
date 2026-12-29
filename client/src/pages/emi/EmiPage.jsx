@@ -16,9 +16,9 @@ const VIEWS = [
 ];
 
 const EmiNav = () => (
-  <div className="flex overflow-hidden rounded-md border border-stone-300">
+  <div className="flex gap-1 rounded-lg border border-stone-200 bg-stone-100 p-1">
     {[["/emi", "Overview"], ["/emi/upcoming", "Upcoming"], ["/emi/history", "History"]].map(([to, text]) => (
-      <NavLink key={to} to={to} end className={({ isActive }) => `flex h-9 items-center border-l border-stone-300 px-3 text-[13px] font-medium first:border-l-0 ${isActive ? "bg-ink text-on-ink" : "bg-surface text-stone-600 hover:bg-stone-100"}`}>{text}</NavLink>
+      <NavLink key={to} to={to} end className={({ isActive }) => `flex h-7 items-center rounded-md px-3 text-[13px] font-medium transition-colors ${isActive ? "bg-surface text-stone-900 shadow-sm" : "text-stone-600 hover:text-stone-900"}`}>{text}</NavLink>
     ))}
   </div>
 );

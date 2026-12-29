@@ -49,7 +49,7 @@ export const AccountsPage = () => {
           { key: "type", header: "Type", render: (a) => label(a.type) },
           { key: "share", header: "Share", render: (a) => (
             <div className="w-40">
-              <Progress percent={share(a)} tone={a.type === "credit_card" ? "bg-amber-600" : "bg-brand-500"} className="h-1" />
+              <Progress percent={share(a)} tone={a.type === "credit_card" ? "bg-amber-600" : "bg-brand-600"} className="h-1" />
               <p className="mt-1 text-[11px] text-stone-500">{Math.round(share(a))}% {a.type === "credit_card" ? "of limit" : "of cash"}</p>
             </div>
           ) },

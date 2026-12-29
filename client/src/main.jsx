@@ -18,7 +18,7 @@ createRoot(document.getElementById("root")).render(
         <AppRouter />
         <ConfirmHost />
         <Toaster position="top-right" toastOptions={{
-          style: { background: "var(--color-surface)", color: "var(--color-stone-900)", border: "1px solid var(--color-stone-200)", borderRadius: 4, fontSize: 13 },
+          style: { background: "var(--color-surface)", color: "var(--color-stone-900)", border: "1px solid var(--color-stone-200)", borderRadius: 8, fontSize: 13, fontWeight: 500, padding: "12px 16px", boxShadow: "var(--shadow-pop)" },
         }} />
       </BrowserRouter>
     </Provider>

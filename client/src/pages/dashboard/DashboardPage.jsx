@@ -1,7 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router-dom";
-import { Card, EmptyState, Money, PageHeader, PageSkeleton, Progress, Trend } from "../../components/common/ui.jsx";
+import { ArrowLeftRight, Plus, Receipt, TrendingDown, TrendingUp } from "lucide-react";
+import { TransactionForm } from "../../components/forms/TransactionForm.jsx";
+import { TransferForm } from "../../components/forms/AccountForms.jsx";
+import { BillForm } from "../bills/BillForms.jsx";
+import { fetchAccounts } from "../../features/accounts/accountSlice.js";
+import { AnimatedMoney, Button, Card, EmptyState, Money, PageHeader, PageSkeleton, Progress, Trend } from "../../components/common/ui.jsx";
 import { DateRangeFilter, isValidRange } from "../../components/common/DateRangeFilter.jsx";
 import { AreaSeries, BarSeries, COLORS, DonutChart } from "../../components/charts/Charts.jsx";
 import { TransactionTable } from "../../components/tables/TransactionTable.jsx";
@@ -10,37 +15,71 @@ import { fetchDashboard } from "../../features/dashboard/dashboardSlice.js";
 import { useCan, useDataChanged } from "../../hooks/useApp.js";
 import { formatDate, formatMonth, formatPeriod, relativeDay } from "../../utils/format.js";
 
-const DueList = ({ items, empty, overdue }) =>
-  items.length === 0 ? <EmptyState title={empty} /> : (
-    <ul className="divide-y divide-stone-100">
-      {items.slice(0, 6).map((item) => (
-        <li key={item.id}>
-          <Link to={item.link} className="flex items-baseline gap-3 py-2.5 hover:bg-stone-50">
+const ViewAll = ({ to }) => <Link to={to} className="link text-xs">View all</Link>;
+
+// Accounts in a row, each with its balance
+const AccountCards = ({ accounts, canAdd }) => (
+  <div className="mb-4 flex gap-3 overflow-x-auto pb-1">
+    {accounts.map((a) => (
+      <Link key={a.id} to={`/accounts/${a.id}`} className="surface lift w-56 shrink-0 px-4 py-3">
+        <p className="truncate text-[13px] font-semibold text-stone-900">{a.name}</p>
+        <p className="text-xs capitalize text-stone-500">{a.type.replace("_", " ")}{a.accountNumber && ` · ${a.accountNumber.slice(-4)}`}</p>
+        <Money value={a.type === "credit_card" ? a.outstanding : a.balance} className="mt-3 block text-lg font-semibold" />
+      </Link>
+    ))}
+    {canAdd && (
+      <Link to="/accounts" className="flex w-36 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-dashed border-stone-300 text-[13px] text-stone-500 transition-colors hover:border-brand-500 hover:text-brand-600">
+        <Plus className="size-4" /> Add account
+      </Link>
+    )}
+  </div>
+);
+
+const ACTIONS = [
+  ["income", "Add income", TrendingUp],
+  ["expense", "Add expense", TrendingDown],
+  ["transfer", "Transfer", ArrowLeftRight],
+  ["bill", "New bill", Receipt],
+];
+
+const QuickActions = ({ onPick }) => (
+  <div className="mb-5 flex flex-wrap gap-2">
+    {ACTIONS.map(([key, text, Icon]) => <Button key={key} variant="secondary" icon={Icon} onClick={() => onPick(key)}>{text}</Button>)}
+  </div>
+);
+
+// Everything that needs paying or collecting, oldest first
+const Timeline = ({ items }) =>
+  items.length === 0 ? <EmptyState title="Nothing due in the next 30 days" /> : (
+    <ol className="relative ml-2 border-l border-stone-200">
+      {items.map((item, i) => (
+        <li key={`${item.id}-${i}`} className="relative pl-4">
+          <span className={`absolute -left-[4px] top-4 size-[7px] rounded-full ${item.overdue ? "bg-red-600" : "bg-stone-400"}`} />
+          <Link to={item.link} className="flex items-center gap-3 rounded-md px-2 py-2.5 transition-colors hover:bg-stone-50">
             <div className="min-w-0 flex-1">
               <p className="truncate text-[13px] font-medium text-stone-900">{item.name}</p>
-              <p className={`text-xs ${overdue ? "text-red-700" : "text-stone-500"}`}>{item.kind} · {relativeDay(item.dueDate)}</p>
+              <p className={`text-xs ${item.overdue ? "font-semibold text-red-700" : "text-stone-500"}`}>{item.kind} · {relativeDay(item.dueDate)}</p>
             </div>
             <Money value={item.amount} className="text-[13px] font-medium" />
           </Link>
         </li>
       ))}
-    </ul>
+    </ol>
   );
-
-const ViewAll = ({ to }) => <Link to={to} className="link text-xs">View all</Link>;
 
 const Figure = ({ title, value, tone, trend, hint, to }) => {
   const body = (
     <>
       <p className="eyebrow">{title}</p>
-      <div className="mt-2 flex flex-wrap items-baseline gap-2">
-        <Money value={value} tone={tone} className="text-xl font-medium tracking-tight" />
+      <div className="mt-1.5 flex flex-wrap items-baseline gap-2">
+        <AnimatedMoney value={value} tone={tone} className="text-lg font-semibold" />
         {trend}
       </div>
-      <p className="mt-1 text-xs text-stone-500">{hint}</p>
+      <p className="mt-0.5 text-xs text-stone-500">{hint}</p>
     </>
   );
-  return to ? <Link to={to} className="block px-5 py-4 transition-colors hover:bg-stone-50">{body}</Link> : <div className="px-5 py-4">{body}</div>;
+  const cls = "surface lift block min-w-0 px-5 py-4";
+  return to ? <Link to={to} className={cls}>{body}</Link> : <div className={cls}>{body}</div>;
 };
 
 const Row = ({ name, value, tone, to, strong }) => {
@@ -50,18 +89,23 @@ const Row = ({ name, value, tone, to, strong }) => {
       <Money value={value} tone={tone} className={strong ? "font-semibold" : ""} />
     </>
   );
-  const cls = `flex justify-between gap-4 py-2 text-[13px] ${strong ? "border-t border-stone-300" : ""}`;
-  return to ? <Link to={to} className={`${cls} hover:text-stone-900`}>{body}</Link> : <div className={cls}>{body}</div>;
+  const cls = `flex justify-between gap-4 rounded-md px-2 py-1.5 text-[13px] transition-colors ${strong ? "my-1 bg-stone-50" : ""}`;
+  return to ? <Link to={to} className={`${cls} hover:bg-stone-50`}>{body}</Link> : <div className={cls}>{body}</div>;
 };
 
 export const DashboardPage = () => {
   const dispatch = useDispatch();
   const can = useCan();
   const { summary, error } = useSelector((state) => state.dashboard);
+  const accounts = useSelector((state) => state.accounts.list.items);
   const [range, setRange] = useState({ range: "this_month" });
   const [selected, setSelected] = useState(null);
+  const [quick, setQuick] = useState(null);
 
-  const load = useCallback(() => { if (isValidRange(range)) dispatch(fetchDashboard(range)); }, [dispatch, range]);
+  const load = useCallback(() => {
+    dispatch(fetchAccounts());
+    if (isValidRange(range)) dispatch(fetchDashboard(range));
+  }, [dispatch, range]);
   useEffect(() => { load(); }, [load]);
   useDataChanged(load);
 
@@ -69,6 +113,13 @@ export const DashboardPage = () => {
   if (!summary) return <PageSkeleton />;
   const { totals, previous = {}, balances, charts, goals = [] } = summary;
   const savingsRate = totals.income > 0 ? Math.round((totals.netSavings / totals.income) * 100) : 0;
+  const closeQuick = () => setQuick(null);
+  const due = [
+    ...summary.overdue.map((o) => ({ ...o, overdue: true })),
+    ...summary.upcomingBills.map((b) => ({ id: b.id, name: b.name, kind: "Bill", dueDate: b.dueDate, amount: b.remainingAmount, link: `/bills/${b.id}` })),
+    ...summary.upcomingEmis.map((e) => ({ id: e.id, name: `${e.loan?.name} #${e.number}`, kind: e.loan?.type === "lent" ? "Collect EMI" : "Pay EMI", dueDate: e.dueDate, amount: e.remainingAmount, link: "/emi" })),
+  ].filter((item, i, all) => all.findIndex((x) => x.id === item.id) === i)
+    .sort((a, b) => new Date(a.dueDate) - new Date(b.dueDate)).slice(0, 7);
 
   return (
     <>
@@ -76,31 +127,45 @@ export const DashboardPage = () => {
         <DateRangeFilter value={range} onChange={setRange} />
       </PageHeader>
 
-      {summary.accountCount === 0 && (
-        <div className="surface mb-6 flex flex-wrap items-center justify-between gap-4 border-l-2 border-l-brand-600 px-5 py-4">
-          <div>
-            <p className="text-sm font-medium text-stone-900">Add your first account</p>
-            <p className="text-[13px] text-stone-500">You need a bank, cash or wallet account before recording transactions.</p>
-          </div>
-          <Link to="/accounts" className="inline-flex h-9 items-center rounded-md bg-ink px-3.5 text-[13px] font-medium text-on-ink hover:opacity-85">Go to accounts</Link>
-        </div>
-      )}
+      <AccountCards accounts={accounts || []} canAdd={can("manage")} />
+      {can("record") && <QuickActions onPick={setQuick} />}
 
-      <div className="ledger-strip mb-6 sm:grid-cols-2 xl:grid-cols-4">
-        <Figure title="Income" value={totals.income} tone="income" to="/income" trend={<Trend current={totals.income} previous={previous.income} />} hint={previous.income ? "vs previous period" : "None in previous period"} />
-        <Figure title="Expenses" value={totals.expense} tone="expense" to="/expenses" trend={<Trend current={totals.expense} previous={previous.expense} invert />} hint={previous.expense ? "vs previous period" : "None in previous period"} />
-        <Figure title="Net savings" value={totals.netSavings} tone={totals.netSavings >= 0 ? "neutral" : "expense"} hint={`${savingsRate}% of income`} />
-        <Figure title="Liquid cash" value={balances.liquid} to="/accounts" hint="Bank, cash and wallets" />
+      <div className="mb-5 grid gap-5 xl:grid-cols-[1.25fr_1fr]">
+        <section className="surface flex flex-col justify-center px-6 py-5">
+          <p className="eyebrow">Net worth</p>
+          <AnimatedMoney value={balances.netWorth} className="mt-1 block text-4xl font-semibold tracking-tight" />
+          <dl className="mt-5 grid grid-cols-3 divide-x divide-stone-200 border-t border-stone-200 pt-4">
+            {[["Assets", <Money value={balances.totalAssets} />], ["Liabilities", <Money value={balances.totalLiabilities} />], ["Savings rate", `${savingsRate}%`]].map(([name, value]) => (
+              <div key={name} className="px-4 first:pl-0">
+                <dt className="eyebrow">{name}</dt>
+                <dd className="mt-1 text-sm font-semibold tabular-nums text-stone-900">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+        <div className="grid grid-cols-2 gap-3">
+          <Figure title="Income" value={totals.income} tone="income" to="/income" trend={<Trend current={totals.income} previous={previous.income} />} hint={previous.income ? "vs previous period" : "None in previous period"} />
+          <Figure title="Expenses" value={totals.expense} tone="expense" to="/expenses" trend={<Trend current={totals.expense} previous={previous.expense} invert />} hint={previous.expense ? "vs previous period" : "None in previous period"} />
+          <Figure title="Net savings" value={totals.netSavings} tone={totals.netSavings >= 0 ? "neutral" : "expense"} hint={`${savingsRate}% of income`} />
+          <Figure title="Liquid cash" value={balances.liquid} to="/accounts" hint="Bank, cash and wallets" />
+        </div>
       </div>
 
-      <div className="mb-6 grid gap-5 lg:grid-cols-3">
+      <div className="mb-5 grid gap-5 lg:grid-cols-[1fr_1.6fr]">
+        <Card title="Coming up" subtitle="Bills and EMIs" action={<ViewAll to="/calendar" />}>
+          <Timeline items={due} />
+        </Card>
+        <Card title="Recent transactions" action={<ViewAll to="/transactions" />}>
+          <TransactionTable rows={summary.recentTransactions} onSelect={(t) => setSelected(t.id)} />
+        </Card>
+      </div>
+
+      <div className="mb-5 grid gap-5 lg:grid-cols-3">
         <Card title="Income and expenses" subtitle="Last six months" className="lg:col-span-2">
-          <BarSeries data={charts.monthly} xKey="period" formatX={formatMonth} height={390} series={[{ key: "income", name: "Income", color: COLORS.income }, { key: "expense", name: "Expenses", color: COLORS.expense }]} />
+          <BarSeries data={charts.monthly} xKey="period" formatX={formatMonth} height={340} series={[{ key: "income", name: "Income", color: COLORS.income }, { key: "expense", name: "Expenses", color: COLORS.expense }]} />
         </Card>
         <Card title="Balance sheet">
-          <p className="eyebrow">Net worth</p>
-          <Money value={balances.netWorth} className="mt-1 block font-serif text-3xl font-semibold tracking-tight" />
-          <div className="mt-4 border-t border-stone-200 pt-2">
+          <div>
             <Row name="Bank" value={balances.bank} to="/accounts" />
             <Row name="Cash" value={balances.cash} to="/accounts" />
             <Row name="Wallets" value={balances.wallet} to="/accounts" />
@@ -117,24 +182,14 @@ export const DashboardPage = () => {
         </Card>
       </div>
 
-      <div className="mb-6 grid gap-5 lg:grid-cols-3">
-        <Card title="Upcoming EMIs" action={<ViewAll to="/emi" />}>
-          <DueList empty="No EMIs in the next 30 days" items={summary.upcomingEmis.map((e) => ({ id: e.id, name: `${e.loan?.name} #${e.number}`, kind: e.loan?.type === "lent" ? "Collect" : "Pay", dueDate: e.dueDate, amount: e.remainingAmount, link: "/emi" }))} />
-        </Card>
-        <Card title="Upcoming bills" action={<ViewAll to="/bills" />}>
-          <DueList empty="No bills in the next 30 days" items={summary.upcomingBills.map((b) => ({ id: b.id, name: b.name, kind: "Bill", dueDate: b.dueDate, amount: b.remainingAmount, link: `/bills/${b.id}` }))} />
-        </Card>
-        <Card title="Overdue payments"><DueList overdue empty="Nothing overdue" items={summary.overdue} /></Card>
-      </div>
-
-      <div className="mb-6 grid gap-5 lg:grid-cols-2">
+      <div className="mb-5 grid gap-5 lg:grid-cols-2">
         <Card title="Cash flow" subtitle="Money moving through liquid accounts">
           <AreaSeries data={charts.cashFlow} xKey="period" formatX={formatPeriod} series={[{ key: "inflow", name: "Inflow", color: COLORS.income }, { key: "outflow", name: "Outflow", color: COLORS.expense }]} />
         </Card>
         <Card title="Expense categories"><DonutChart data={charts.expenseCategories} nameKey="category" valueKey="total" /></Card>
       </div>
 
-      <div className="mb-6 grid gap-5 lg:grid-cols-3">
+      <div className="mb-5 grid gap-5 lg:grid-cols-3">
         <Card title="Account distribution"><DonutChart data={charts.accountDistribution} nameKey="name" valueKey="balance" /></Card>
         <Card title="Loan repayment" action={<ViewAll to="/loans" />}>
           {charts.loanProgress.length === 0 ? <EmptyState title="No active loans" /> : (
@@ -165,10 +220,10 @@ export const DashboardPage = () => {
         </Card>
       </div>
 
-      <Card title="Recent transactions" action={<div className="flex gap-4">{can("reports") && <Link to="/insights" className="link text-xs">Insights</Link>}<ViewAll to="/transactions" /></div>}>
-        <TransactionTable rows={summary.recentTransactions} onSelect={(t) => setSelected(t.id)} />
-      </Card>
       {selected && <TransactionDetails id={selected} onClose={() => setSelected(null)} onChanged={load} />}
+      {(quick === "income" || quick === "expense") && <TransactionForm open type={quick} onClose={closeQuick} onSaved={load} />}
+      {quick === "transfer" && <TransferForm onClose={closeQuick} onSaved={load} />}
+      {quick === "bill" && <BillForm onClose={closeQuick} onSaved={load} />}
     </>
   );
 };

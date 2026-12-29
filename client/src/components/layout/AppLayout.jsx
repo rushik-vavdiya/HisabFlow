@@ -1,7 +1,7 @@
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { ArrowLeftRight, Check, ChevronsUpDown, Eye, EyeOff, Lock, LogOut, Menu, Moon, PanelLeftClose, PanelLeftOpen, Plus, Receipt, Search, Settings, Sun, TrendingDown, TrendingUp, X } from "lucide-react";
+import { ArrowLeftRight, Check, ChevronDown, ChevronsUpDown, Eye, EyeOff, Lock, House, Landmark, LogOut, Menu, Moon, PanelLeftClose, PanelLeftOpen, Plus, Receipt, Search, Settings, Sun, TrendingDown, TrendingUp, X } from "lucide-react";
 
 import { ADMIN_ITEM, NAV_GROUPS } from "./navigation.js";
 import { NotificationBell } from "./NotificationBell.jsx";
@@ -21,8 +21,8 @@ import { Avatar, Button, IconButton, PageSkeleton } from "../common/ui.jsx";
 import { label } from "../../utils/format.js";
 
 export const Logo = ({ compact, light }) => (
-  <div className={`flex items-center gap-2 font-serif text-lg font-semibold tracking-tight ${light ? "text-white" : "text-stone-900"}`}>
-    <img src="/favicon.svg" alt="" className="size-6" /> {!compact && "HisabFlow"}
+  <div className={`flex items-center gap-2 text-[17px] font-semibold tracking-tight ${light ? "text-white" : "text-stone-900"}`}>
+    <img src="/favicon.svg" alt="" className={"size-7"} /> {!compact && "HisabFlow"}
   </div>
 );
 
@@ -34,7 +34,7 @@ const Popover = ({ trigger, children, align = "right", width = "w-60" }) => {
     <div className="relative" ref={ref}>
       {trigger({ open, toggle: () => setOpen(!open) })}
       {open && (
-        <div className={`absolute z-40 mt-2 rounded-2xl border border-stone-200 bg-surface p-1.5 shadow-pop ${align === "right" ? "right-0" : "left-0"} ${width}`}>
+        <div className={`absolute z-40 mt-2 animate-pop rounded-lg border border-stone-200 bg-surface p-1 text-stone-800 shadow-pop ${align === "right" ? "right-0" : "left-0"} ${width}`}>
           {children(close)}
         </div>
       )}
@@ -43,10 +43,36 @@ const Popover = ({ trigger, children, align = "right", width = "w-60" }) => {
 };
 
 const MenuItem = ({ icon: Icon, children, onClick, danger }) => (
-  <button type="button" onClick={onClick} className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm transition ${danger ? "text-red-600 hover:bg-red-50" : "text-stone-700 hover:bg-stone-100"}`}>
+  <button type="button" onClick={onClick} className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm font-medium transition-colors ${danger ? "text-red-600 hover:bg-red-50" : "text-stone-700 hover:bg-stone-100"}`}>
     {Icon && <Icon className="size-4 shrink-0" />}
     {children}
   </button>
+);
+
+const linkClass = (rail) => ({ isActive }) => `flex h-8 items-center gap-2.5 rounded-md text-[13px] transition-colors ${rail ? "justify-center px-0" : "px-3"} ${isActive ? "bg-brand-50 font-semibold text-brand-700" : "text-stone-600 hover:bg-stone-100 hover:text-stone-900"}`;
+
+const NavSection = ({ group, rail, active, renderLink }) => {
+  const [open, setOpen] = useState(active);
+  useEffect(() => { if (active) setOpen(true); }, [active]);
+  if (rail) return <div className="space-y-1">{group.items.map(renderLink)}</div>;
+  return (
+    <div>
+      <button type="button" onClick={() => setOpen(!open)} aria-expanded={open}
+        className="flex w-full items-center justify-between rounded-md px-3 py-1.5 text-xs font-semibold text-stone-400 transition-colors hover:text-stone-700">
+        {group.title}
+        <ChevronDown className={`size-3.5 transition-transform duration-200 ${open ? "" : "-rotate-90"}`} />
+      </button>
+      <div className={`grid transition-all duration-200 ${open ? "grid-rows-[1fr] opacity-100" : "invisible grid-rows-[0fr] opacity-0"}`}>
+        <div className="min-h-0 space-y-1 overflow-hidden">{group.items.map(renderLink)}</div>
+      </div>
+    </div>
+  );
+};
+
+const TabLink = ({ to, icon: Icon, children }) => (
+  <NavLink to={to} className={({ isActive }) => `flex flex-col items-center gap-0.5 text-[11px] font-medium ${isActive ? "text-brand-600" : "text-stone-500"}`}>
+    <Icon className="size-5" /> {children}
+  </NavLink>
 );
 
 export const AppLayout = () => {
@@ -107,23 +133,30 @@ export const AppLayout = () => {
   const quickSaved = () => { dispatch(fetchAccounts()); notifyDataChanged(); };
   const rail = collapsed && !menuOpen;
 
+  const renderLink = ({ to, label: text, icon: Icon, feature }) => (
+    <NavLink key={to} to={to} title={rail ? text : undefined} onClick={() => setMenuOpen(false)} className={linkClass(rail)}>
+      <Icon className="size-[18px] shrink-0" /> {!rail && text}
+      {!rail && feature && subscription && !hasFeature(feature) && <Lock className="ml-auto size-3 opacity-60" aria-label="Upgrade required" />}
+    </NavLink>
+  );
+
   return (
     <div className="min-h-screen lg:flex">
-      {menuOpen && <div className="fixed inset-0 z-30 bg-black/40 lg:hidden" onClick={() => setMenuOpen(false)} />}
-      <aside className={`fixed inset-y-0 left-0 z-40 flex flex-col border-r border-stone-200 bg-surface transition-all duration-200 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${rail ? "w-14" : "w-60"} ${menuOpen ? "translate-x-0" : "max-lg:invisible -translate-x-full"}`}>
-        <div className={`flex h-14 shrink-0 items-center border-b border-stone-200 ${rail ? "justify-center" : "justify-between px-4"}`}>
+      {menuOpen && <div className="fixed inset-0 z-30 animate-fade bg-[#0a1128]/55 lg:hidden" onClick={() => setMenuOpen(false)} />}
+      <aside className={`fixed inset-y-0 left-0 z-40 flex shrink-0 flex-col border-r border-stone-200 bg-surface transition-all duration-200 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${rail ? "w-14" : "w-60"} ${menuOpen ? "translate-x-0" : "max-lg:invisible -translate-x-full"}`}>
+        <div className={`flex h-14 shrink-0 items-center ${rail ? "justify-center" : "justify-between px-4"}`}>
           <Link to="/dashboard" onClick={() => setMenuOpen(false)}><Logo compact={rail} /></Link>
           <button type="button" aria-label="Close menu" className="lg:hidden" onClick={() => setMenuOpen(false)}><X className="size-5" /></button>
         </div>
 
         {!rail && (
-          <div className="border-b border-stone-200 p-2">
+          <div className="px-3 pb-2">
             <Popover align="left" width="w-full" trigger={({ toggle }) => (
-              <button type="button" onClick={toggle} aria-label="Switch workspace" className="flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left transition-colors hover:bg-stone-100">
-                <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-md border border-stone-300 font-mono text-xs font-medium text-stone-700">{current?.name?.[0]?.toUpperCase()}</span>
+              <button type="button" onClick={toggle} aria-label="Switch workspace" className="flex w-full items-center gap-2.5 rounded-md border border-stone-200 px-2.5 py-2 text-left transition-colors hover:bg-stone-50">
+                <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-md bg-brand-600 text-xs font-semibold text-white">{current?.name?.[0]?.toUpperCase()}</span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[13px] font-medium text-stone-900">{current?.name}</span>
-                  <span className="block text-xs text-stone-500">{label(current?.type)} · {subscription ? `${subscription.subscription.plan.name} plan` : label(current?.role)}</span>
+                  <span className="block truncate text-xs text-stone-500">{label(current?.type)} · {subscription ? `${subscription.subscription.plan.name} plan` : label(current?.role)}</span>
                 </span>
                 <ChevronsUpDown className="size-4 text-stone-400" />
               </button>
@@ -146,51 +179,41 @@ export const AppLayout = () => {
           </div>
         )}
 
-        <nav className="flex-1 space-y-4 overflow-y-auto px-2 py-3">
+        <nav className="relative flex-1 space-y-1 overflow-y-auto overflow-x-hidden px-3 py-2">
           {groups.map((group) => (
-            <div key={group.title}>
-              {!rail && <p className="eyebrow mb-1 px-2.5 text-[10px]!">{group.title}</p>}
-              <div className="space-y-0.5">
-                {group.items.map(({ to, label: text, icon: Icon, feature }) => (
-                  <NavLink key={to} to={to} title={rail ? text : undefined} onClick={() => setMenuOpen(false)}
-                    className={({ isActive }) => `relative flex h-8 items-center gap-2.5 rounded-md text-[13px] transition-colors ${rail ? "justify-center px-0" : "px-2.5"} ${isActive ? "bg-stone-100 font-medium text-stone-900 before:absolute before:inset-y-1.5 before:-left-2 before:w-0.5 before:bg-brand-600" : "text-stone-600 hover:bg-stone-50 hover:text-stone-900"}`}>
-                    <Icon className="size-4 shrink-0" strokeWidth={1.75} /> {!rail && text}
-                    {!rail && feature && subscription && !hasFeature(feature) && <Lock className="ml-auto size-3 text-stone-400" aria-label="Upgrade required" />}
-                  </NavLink>
-                ))}
-              </div>
-            </div>
+            <NavSection key={group.title} group={group} rail={rail} renderLink={renderLink}
+              active={group.title === "Overview" || group.items.includes(activePage)} />
           ))}
         </nav>
-        <div className="hidden border-t border-stone-200 p-2 lg:block">
+        <div className="relative hidden p-3 lg:block">
           <button type="button" onClick={() => setPreference("collapsed", !collapsed)} aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            className={`flex h-8 w-full items-center gap-2.5 rounded-md text-[13px] text-stone-500 hover:bg-stone-100 ${rail ? "justify-center" : "px-2.5"}`}>
+            className={`flex h-8 w-full items-center gap-2.5 rounded-md text-[13px] text-stone-500 transition-colors hover:bg-stone-100 hover:text-stone-900 ${rail ? "justify-center" : "px-3"}`}>
             {collapsed ? <PanelLeftOpen className="size-4" /> : <><PanelLeftClose className="size-4" /> Collapse</>}
           </button>
         </div>
       </aside>
 
-      <div className="min-w-0 flex-1">
-        <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b border-stone-200 bg-surface px-4 sm:px-6">
+      <div className="relative min-w-0 flex-1 max-lg:pb-24">
+        <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b border-stone-200 bg-surface px-4 sm:px-7">
           <IconButton icon={Menu} label="Open menu" className="lg:hidden" onClick={() => setMenuOpen(true)} />
-          <button type="button" onClick={() => setSearching(true)} className="flex h-8 min-w-0 flex-1 items-center gap-2 rounded-md border border-stone-200 bg-stone-50 px-2.5 text-[13px] text-stone-500 transition-colors hover:border-stone-300 sm:max-w-xs">
+          <button type="button" onClick={() => setSearching(true)} className="group flex h-8 min-w-0 flex-1 items-center gap-2.5 rounded-md border border-stone-200 bg-stone-50 px-2.5 text-[13px] text-stone-500 transition-colors hover:border-stone-300 sm:max-w-xs">
             <Search className="size-4 shrink-0" />
             <span className="truncate">Search</span>
-            <kbd className="ml-auto hidden font-mono text-[10px] text-stone-400 sm:block">Ctrl K</kbd>
+            <kbd className="ml-auto hidden rounded border border-stone-200 px-1.5 py-0.5 font-mono text-[10px] sm:block">Ctrl K</kbd>
           </button>
-          <div className="ml-auto flex items-center gap-1">
+          <div className="ml-auto flex items-center gap-2">
             {canRecord && (
-              <Popover trigger={({ toggle }) => <Button icon={Plus} onClick={toggle} aria-label="Quick add" className="mr-2 h-8! px-2.5! sm:px-3!"><span className="hidden sm:inline">New</span></Button>}>
+              <Popover trigger={({ toggle }) => <Button icon={Plus} onClick={toggle} aria-label="Quick add" className="max-sm:hidden"><span>New</span></Button>}>
                 {(close) => actions.slice(0, 4).map((a) => <MenuItem key={a.label} icon={a.icon} onClick={() => { close(); a.run(); }}>{a.label}</MenuItem>)}
               </Popover>
             )}
             <IconButton icon={privacy ? EyeOff : Eye} label={privacy ? "Show amounts" : "Hide amounts"} className="max-sm:hidden" onClick={() => setPreference("privacy", !privacy)} />
-            <button type="button" aria-label="Toggle theme" title="Toggle theme" onClick={toggleTheme} className="inline-flex size-8 items-center justify-center rounded-md text-stone-600 transition-colors hover:bg-stone-100 hover:text-stone-900">
-              <Moon className="size-[17px] dark:hidden" strokeWidth={1.75} /><Sun className="hidden size-[17px] dark:block" strokeWidth={1.75} />
+            <button type="button" aria-label="Toggle theme" title="Toggle theme" onClick={toggleTheme} className="inline-flex size-9 items-center justify-center rounded-md text-stone-600 transition-colors hover:bg-stone-100">
+              <Moon className="size-[17px] dark:hidden" /><Sun className="hidden size-[17px] dark:block" />
             </button>
             {current && <NotificationBell key={current.id} />}
             <Popover trigger={({ toggle }) => (
-              <button type="button" onClick={toggle} aria-label="Account menu" className="ml-2 rounded-md"><Avatar name={user.name} /></button>
+              <button type="button" onClick={toggle} aria-label="Account menu" className="rounded-full"><Avatar name={user.name} /></button>
             )}>
               {(close) => (
                 <>
@@ -207,12 +230,20 @@ export const AppLayout = () => {
             </Popover>
           </div>
         </header>
-        <main className="mx-auto max-w-[1600px] px-4 py-6 sm:px-8 sm:py-8" key={current?.id}>
+        <main className="mx-auto max-w-[1500px] px-4 py-6 sm:px-7" key={current?.id}>
           <Suspense fallback={<PageSkeleton />}>
-            <div key={location.pathname}><Outlet /></div>
+            <div key={location.pathname} className="animate-rise"><Outlet /></div>
           </Suspense>
         </main>
       </div>
+
+      <nav aria-label="Quick navigation" className="fixed inset-x-0 bottom-0 z-20 flex items-center justify-around border-t border-stone-200 bg-surface py-2 lg:hidden">
+        <TabLink to="/dashboard" icon={House}>Home</TabLink>
+        <TabLink to="/transactions" icon={ArrowLeftRight}>Activity</TabLink>
+        {canRecord && <button type="button" aria-label="Add expense" onClick={() => setQuick("expense")} className="flex size-10 items-center justify-center rounded-md bg-brand-600 text-white"><Plus className="size-6" /></button>}
+        <TabLink to="/accounts" icon={Landmark}>Accounts</TabLink>
+        <button type="button" onClick={() => setMenuOpen(true)} className="flex flex-col items-center gap-0.5 text-[11px] font-semibold text-stone-500"><Menu className="size-5" /> Menu</button>
+      </nav>
 
       <CommandPalette open={searching} onClose={() => setSearching(false)} pages={pages} actions={actions} />
       {(quick === "income" || quick === "expense") && <TransactionForm open type={quick} onClose={closeQuick} onSaved={quickSaved} />}

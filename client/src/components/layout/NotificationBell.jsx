@@ -39,7 +39,7 @@ export const NotificationBell = () => {
         {unread > 0 && <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#e11d48] px-1 text-[10px] font-semibold text-white ring-2 ring-canvas">{unread > 9 ? "9+" : unread}</span>}
       </IconButton>
       {open && (
-        <div className="fixed inset-x-3 top-16 z-40 overflow-hidden rounded-2xl border border-stone-200 bg-surface shadow-pop sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-96">
+        <div className="fixed inset-x-3 top-16 z-40 animate-pop overflow-hidden rounded-2xl border border-stone-200 bg-surface shadow-pop sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-96">
           <div className="flex items-center justify-between border-b border-stone-100 px-4 py-3.5">
             <span className="text-sm font-semibold text-stone-900">Notifications {unread > 0 && <span className="ml-1 text-xs font-normal text-stone-500">{unread} new</span>}</span>
             {unread > 0 && <button type="button" className="link text-xs" onClick={async () => { await runAction(notificationApi.readAll); dispatch(fetchNotifications()); }}>Mark all read</button>}

@@ -54,8 +54,8 @@ export const CommandPalette = ({ open, onClose, pages, actions }) => {
   };
 
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 p-4 pt-[12vh]" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div role="dialog" aria-modal="true" aria-label="Search" className="w-full max-w-xl overflow-hidden rounded-2xl border border-stone-200 bg-surface shadow-pop">
+    <div className="fixed inset-0 z-50 flex items-start justify-center animate-fade bg-black/40 p-4 pt-[12vh]" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div role="dialog" aria-modal="true" aria-label="Search" className="w-full max-w-xl animate-sheet overflow-hidden rounded-xl border border-stone-200 bg-surface shadow-pop">
         <div className="flex items-center gap-3 border-b border-stone-100 px-4">
           {loading ? <Loader2 className="size-5 animate-spin text-brand-500" /> : <Search className="size-5 text-stone-400" />}
           <input autoFocus value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={onKeyDown} aria-label="Search HisabFlow"

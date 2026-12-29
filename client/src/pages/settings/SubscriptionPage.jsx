@@ -46,7 +46,7 @@ export const SubscriptionPage = () => {
             return (
               <div key={key}>
                 <div className="mb-1.5 flex justify-between text-xs text-stone-600"><span>{text}</span><span className="font-mono">{usage[key]} / {plan.limits[key]}</span></div>
-                <Progress percent={percent} tone={percent >= 90 ? "bg-red-500" : "bg-brand-500"} />
+                <Progress percent={percent} tone={percent >= 90 ? "bg-red-500" : "bg-brand-600"} />
               </div>
             );
           })}
@@ -54,7 +54,7 @@ export const SubscriptionPage = () => {
       </Card>
 
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="font-serif text-xl font-semibold text-stone-900">Plans</h2>
+        <h2 className="text-xl font-semibold text-stone-900">Plans</h2>
         <CycleToggle value={shownCycle} onChange={setCycle} plans={plans} />
       </div>
       <div className="mb-8">
@@ -68,7 +68,7 @@ export const SubscriptionPage = () => {
         }} />
       </div>
 
-      <h2 className="mb-4 font-serif text-xl font-semibold text-stone-900">Compare features</h2>
+      <h2 className="mb-4 text-xl font-semibold text-stone-900">Compare features</h2>
       <div className="mb-8"><PlanComparison plans={plans} features={features} /></div>
 
       {payments.length > 0 && (

@@ -17,13 +17,13 @@ export const FeatureNotice = ({ feature }) => {
   return (
     <div className="surface mx-auto my-10 max-w-lg p-8 text-center">
       <Lock className="mx-auto size-5 text-stone-500" strokeWidth={1.75} />
-      <h1 className="mt-4 font-serif text-2xl font-semibold text-stone-900">{PLAN_FEATURES[feature]}</h1>
+      <h1 className="mt-4 animate-rise text-2xl font-semibold text-stone-900">{PLAN_FEATURES[feature]}</h1>
       <p className="mt-2 text-sm text-stone-600">
         This isn't included in your {overview.subscription.plan.name} plan.{unlock && ` It's available on ${unlock.name}.`}
       </p>
       <div className="mt-6">
         {can("billing")
-          ? <Link to={`/subscription${unlock ? `?plan=${unlock.code}` : ""}`} className="inline-flex h-9 items-center rounded-md bg-ink px-4 text-[13px] font-medium text-on-ink hover:opacity-85">View plans</Link>
+          ? <Link to={`/subscription${unlock ? `?plan=${unlock.code}` : ""}`} className="inline-flex h-9 items-center rounded-md bg-brand-600 px-4 text-[13px] font-semibold text-white transition-colors hover:bg-brand-500">View plans</Link>
           : <p className="text-[13px] text-stone-500">Ask the workspace owner to upgrade.</p>}
       </div>
     </div>

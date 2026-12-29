@@ -39,7 +39,7 @@ export const TransactionDetails = ({ id, onClose, onChanged }) => {
         <div className="space-y-5">
           <div className="border-b border-stone-200 pb-4">
             <Badge status={t.isReversal ? "cancelled" : t.type}>{t.isReversal ? "Reversal" : label(t.type)}</Badge>
-            <Money value={t.amount} tone={toneFor(t)} className="mt-1 block font-serif text-3xl font-semibold tracking-tight" />
+            <Money value={t.amount} tone={toneFor(t)} className="mt-1 block text-3xl font-semibold tracking-tight" />
             {t.description && <p className="mt-1 text-sm text-stone-500">{t.description}</p>}
           </div>
           <dl className="grid grid-cols-2 gap-4">

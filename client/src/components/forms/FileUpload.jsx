@@ -26,7 +26,7 @@ export const FileUpload = ({ label = "Attachment", onUploaded, className = "" })
   return (
     <div className={className}>
       <span className="mb-1.5 block text-[13px] font-medium text-stone-700">{label}</span>
-      <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-dashed border-stone-300 bg-stone-50 px-3.5 py-3 text-sm text-stone-600 transition hover:border-brand-400 hover:bg-stone-100">
+      <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-dashed border-stone-300 bg-stone-50 px-4 py-4 text-sm text-stone-600 transition-all hover:border-brand-400 hover:bg-stone-100">
         <Paperclip className="size-4" />
         <span className="truncate">{status || "Choose an image or PDF (max 5 MB)"}</span>
         <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" className="hidden" onChange={handleChange} />

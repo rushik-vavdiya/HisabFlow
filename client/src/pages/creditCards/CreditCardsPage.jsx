@@ -43,7 +43,7 @@ export const CreditCardsPage = () => {
           <Card key={c.id} title={c.name} subtitle={[c.institution, c.accountNumber && `•••• ${c.accountNumber.slice(-4)}`].filter(Boolean).join(" · ") || "Credit card"}
             action={can("manage") && <Button size="sm" variant="ghost" onClick={() => setModal({ kind: "edit", card: c })}>Edit</Button>}>
             <div className="mb-4 flex items-end justify-between border-b border-stone-200 pb-4">
-              <div><p className="eyebrow">Outstanding</p><Money value={c.outstanding} tone="expense" className="mt-1 block font-serif text-2xl font-semibold" /></div>
+              <div><p className="eyebrow">Outstanding</p><Money value={c.outstanding} tone="expense" className="mt-1 block text-2xl font-semibold" /></div>
               <p className="text-xs text-stone-500">Limit {formatMoney(c.card.creditLimit)}</p>
             </div>
             <div className="mb-1.5 flex justify-between text-xs text-stone-500"><span>Utilisation</span><span>{Math.round((c.outstanding / c.card.creditLimit) * 100)}%</span></div>

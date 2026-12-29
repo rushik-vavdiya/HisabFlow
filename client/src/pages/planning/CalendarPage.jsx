@@ -11,7 +11,7 @@ import { currentMonth, formatCompact, formatDate, label, shiftMonth, todayInput 
 
 const KINDS = {
   bill: { icon: Receipt, dot: "bg-amber-500" },
-  emi: { icon: CalendarClock, dot: "bg-brand-500" },
+  emi: { icon: CalendarClock, dot: "bg-brand-600" },
   invoice: { icon: FileText, dot: "bg-emerald-500" },
   recurring: { icon: Repeat, dot: "bg-sky-500" },
   card: { icon: CreditCard, dot: "bg-rose-500" },
@@ -68,7 +68,7 @@ export const CalendarPage = () => {
               return (
                 <button key={date} type="button" onClick={() => setDay(date)} aria-label={formatDate(date)} aria-pressed={date === selected}
                   className={`flex min-h-14 flex-col items-start gap-1 rounded-xl border p-1.5 text-left transition sm:min-h-24 sm:p-2 ${date === selected ? "border-ink bg-stone-50" : "border-stone-200 hover:border-stone-400"}`}>
-                  <span className={`inline-flex size-6 items-center justify-center rounded-md font-mono text-xs ${date === today ? "bg-ink text-on-ink" : "text-stone-700"}`}>{Number(date.slice(8))}</span>
+                  <span className={`inline-flex size-6 items-center justify-center rounded-md font-mono text-xs ${date === today ? "bg-brand-600 text-white" : "text-stone-700"}`}>{Number(date.slice(8))}</span>
                   <span className="flex flex-wrap gap-0.5">{events.slice(0, 4).map((e) => <span key={e.id} className={`size-1.5 rounded-full ${KINDS[e.kind].dot} ${e.settled ? "opacity-30" : ""}`} />)}</span>
                   {events[0] && <span className="hidden w-full truncate text-[10px] text-stone-500 md:block">{events[0].name}</span>}
                   {spent > 0 && <span className="mt-auto hidden text-[10px] font-medium text-red-600 sm:block">−{formatCompact(spent)}</span>}
