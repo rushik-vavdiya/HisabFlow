@@ -23,6 +23,13 @@ export const updatePartySchema = z.object({
   smsReminder: z.boolean().optional(),
 });
 
+export const smsSettingSchema = z.object({
+  username: requiredText("Username", 120).regex(/^[^:\s]+$/, "Enter the username exactly as the app shows it"),
+  password: requiredText("Password", 200),
+});
+
+export const smsTestSchema = z.object({ phone: requiredText("Mobile number", 20).pipe(phone) });
+
 export const entrySchema = z
   .object({
     party: optionalId,

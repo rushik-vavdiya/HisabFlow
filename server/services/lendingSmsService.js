@@ -2,21 +2,12 @@ import dayjs from "dayjs";
 import { env } from "../config/env.js";
 import { logger } from "../config/logger.js";
 import { Party } from "../models/Lending.js";
-import { User } from "../models/User.js";
 import { Workspace } from "../models/Workspace.js";
 import { apiError } from "../utils/api.js";
 import { audit } from "../utils/db.js";
 import { dayKey, today } from "../utils/dates.js";
-import { sendSms, smsConfigured, toSmsNumber } from "./smsService.js";
-
-// Texts cost the gateway owner's SIM, so only that person's workspaces may send them
-const senderFor = async (workspace) => {
-  if (!smsConfigured()) return null;
-  const owner = await User.findById(workspace.owner).select("name email isActive isEmailVerified");
-  return owner?.isActive && owner.isEmailVerified && owner.email === env.SMS_OWNER_EMAIL.toLowerCase() ? owner : null;
-};
-
-export const smsAvailable = async (workspace) => Boolean(await senderFor(workspace));
+import { sendSms, toSmsNumber } from "./smsService.js";
+import { senderFor } from "./smsSettingService.js";
 
 // Plain wording with no product name. "Rs" keeps it within one ordinary SMS.
 export const smsText = (party, senderName) => {
@@ -26,7 +17,7 @@ export const smsText = (party, senderName) => {
 };
 
 const deliver = async (party, sender, id) => {
-  await sendSms({ to: toSmsNumber(party.phone), text: smsText(party, sender.name), id });
+  await sendSms(sender.credentials, { to: toSmsNumber(party.phone), text: smsText(party, sender.name), id });
   await Party.updateOne({ _id: party._id }, { $set: { smsSentAt: new Date() }, $unset: { smsError: "" } }, { timestamps: false });
 };
 
@@ -34,7 +25,7 @@ const hourNow = () => Number(new Intl.DateTimeFormat("en-GB", { hour: "2-digit",
 
 // Texts everyone whose date has arrived, once per date, during waking hours
 export const sendDueSms = async ({ hour = hourNow() } = {}) => {
-  if (!smsConfigured() || hour < 9 || hour >= 20) return;
+  if (hour < 9 || hour >= 20) return;
   const parties = await Party.find({ smsReminder: true, balance: { $gt: 0 }, dueDate: { $lte: today() } }).select("-entries");
   for (const party of parties) {
     if (party.smsSentFor?.getTime() === party.dueDate.getTime() || !toSmsNumber(party.phone)) continue;

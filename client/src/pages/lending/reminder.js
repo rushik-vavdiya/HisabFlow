@@ -11,6 +11,13 @@ export const whatsappLink = (party) => {
   return `https://wa.me/${digits.length === 10 ? `91${digits}` : digits}?text=${encodeURIComponent(reminderText(party))}`;
 };
 
+// Opens the phone's own messaging app with the message ready
+export const smsLink = (party) => {
+  const digits = (party.phone || "").replace(/\D/g, "").replace(/^0+/, "");
+  const number = !digits ? "" : `+${digits.length === 10 ? `91${digits}` : digits}`;
+  return `sms:${number}?body=${encodeURIComponent(reminderText(party))}`;
+};
+
 export const copyReminder = async (party) => {
   try {
     await navigator.clipboard.writeText(reminderText(party));

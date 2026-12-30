@@ -7,7 +7,7 @@ import { addDays, dayKey, toDay, today } from "../utils/dates.js";
 import { formatMoney, sumPaise } from "../utils/money.js";
 import { searchRegex } from "../utils/query.js";
 import { findAccount, methodForAccount, postEntry, reverseEntry } from "./ledgerService.js";
-import { smsAvailable } from "./lendingSmsService.js";
+import { smsAvailable } from "./smsSettingService.js";
 import { notify } from "./notificationService.js";
 import { enforceLimit } from "./subscriptionService.js";
 

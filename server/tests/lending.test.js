@@ -120,3 +120,33 @@ test("a due date texts the person once, without any product name", async () => {
     globalThis.fetch = realFetch;
   }
 });
+
+test("a workspace can save its own gateway, and the password stays secret", async () => {
+  const sent = [];
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (url, options) => {
+    sent.push(options.headers.Authorization);
+    return { ok: true, status: 202 };
+  };
+  try {
+    assert.equal((await other.ok(other.get("/lending/sms-settings"))).configured, false);
+    await other.post("/lending/sms-settings/test", { phone: "9000000007" }).expect(400);
+    const saved = await other.ok(other.put("/lending/sms-settings", { username: "OWNUSER", password: "own-secret" }));
+    assert.deepEqual(saved, { configured: true, source: "saved", username: "OWNUSER" });
+
+    const { SmsSetting } = await import("../models/SmsSetting.js");
+    assert.doesNotMatch((await SmsSetting.findOne().lean()).password, /own-secret/);
+
+    await other.ok(other.post("/lending/sms-settings/test", { phone: "9000000007" }));
+    const [person] = (await other.ok(other.get("/lending"))).items;
+    await other.patch(`/lending/${person.id}`, { phone: "9000000006" }).expect(200);
+    await other.ok(other.post(`/lending/${person.id}/sms`));
+    const expected = `Basic ${Buffer.from("OWNUSER:own-secret").toString("base64")}`;
+    assert.ok(sent.length >= 2 && sent.every((header) => header === expected));
+
+    assert.equal((await api.ok(api.get("/lending/sms-settings"))).source, "server");
+    assert.equal((await other.ok(other.del("/lending/sms-settings"))).configured, false);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});

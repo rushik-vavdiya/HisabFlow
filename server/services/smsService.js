@@ -1,7 +1,7 @@
 import { env } from "../config/env.js";
 
-// Sends through SMSGate (sms-gate.app): an Android phone running the app sends the text from its own SIM
-export const smsConfigured = () => Boolean(env.SMS_GATEWAY_USERNAME && env.SMS_GATEWAY_PASSWORD && env.SMS_OWNER_EMAIL);
+// Sends through SMSGate (sms-gate.app): an Android phone running the app sends the text from its own SIM.
+// The address comes only from server settings, so users cannot point the server somewhere else.
 
 // International format. A bare ten digit number is taken as an Indian mobile.
 export const toSmsNumber = (phone = "") => {
@@ -13,12 +13,12 @@ export const toSmsNumber = (phone = "") => {
 };
 
 // The id stops the gateway from sending the same message twice when a request is retried
-export const sendSms = async ({ to, text, id }) => {
+export const sendSms = async ({ username, password }, { to, text, id }) => {
   const response = await fetch(env.SMS_GATEWAY_URL, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Basic ${Buffer.from(`${env.SMS_GATEWAY_USERNAME}:${env.SMS_GATEWAY_PASSWORD}`).toString("base64")}`,
+      Authorization: `Basic ${Buffer.from(`${username}:${password}`).toString("base64")}`,
     },
     // A reminder the phone could not send within 12 hours is dropped rather than arriving late
     body: JSON.stringify({ id, textMessage: { text }, phoneNumbers: [to], ttl: 43200 }),
