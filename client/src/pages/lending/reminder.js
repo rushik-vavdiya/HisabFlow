@@ -3,7 +3,7 @@ import { formatDate, formatMoney } from "../../utils/format.js";
 
 // A polite message the user can send to someone who owes them
 export const reminderText = (party) =>
-  `Hi ${party.name}, a friendly reminder that ${formatMoney(party.balance)} is pending${party.dueDate ? ` (due ${formatDate(party.dueDate)})` : ""}. Thank you.`;
+  `Hi ${party.name}, a friendly(Rushik Vavdiya) reminder that ${formatMoney(party.balance)} is pending${party.dueDate ? ` (due ${formatDate(party.dueDate)})` : ""}. Thank you.`;
 
 // Opens WhatsApp with the message ready. Ten digit numbers are taken as Indian mobiles.
 export const whatsappLink = (party) => {

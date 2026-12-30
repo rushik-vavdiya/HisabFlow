@@ -4,6 +4,8 @@ import { get, getWorkspaceId } from "./api.js";
 const PAGE_REQUESTS = {
   "/dashboard": [["/reports/dashboard", { range: "this_month" }]],
   "/transactions": [["/transactions", { page: 1, hideReversed: "true", sort: "-date", search: "" }]],
+  "/bills": [["/bills", { status: "", type: "", page: 1, search: "" }]],
+  "/lending": [["/lending", { view: "all", search: "" }]],
   "/loans": [["/loans/overview"], ["/loans", { search: "" }]],
   "/invoices": [["/invoices", { status: "", page: 1, search: "" }]],
   "/reports": [["/reports", { range: "this_year" }]],

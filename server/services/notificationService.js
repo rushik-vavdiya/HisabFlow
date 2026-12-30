@@ -4,17 +4,20 @@ import { sendMail, emailTemplate, escapeHtml } from "../config/mailer.js";
 import { logger } from "../config/logger.js";
 import { apiError } from "../utils/api.js";
 
+const emailOwner = async (workspaceId, title, message) => {
+  const workspace = await Workspace.findById(workspaceId).populate("owner", "email emailNotifications isActive");
+  const owner = workspace?.owner;
+  if (owner?.isActive && owner.emailNotifications) {
+    await sendMail({ to: owner.email, subject: title, text: message, html: emailTemplate(title, `<p>${escapeHtml(message)}</p>`) });
+  }
+};
+
 // Creates a notification once per dedupeKey and emails the workspace owner
 export const notify = async (workspaceId, { type, title, message, link, dedupeKey, email = false }) => {
   try {
     const notification = await Notification.create({ workspace: workspaceId, type, title, message, link, dedupeKey });
-    if (email) {
-      const workspace = await Workspace.findById(workspaceId).populate("owner", "email emailNotifications isActive");
-      const owner = workspace?.owner;
-      if (owner?.isActive && owner.emailNotifications) {
-        await sendMail({ to: owner.email, subject: title, text: message, html: emailTemplate(title, `<p>${escapeHtml(message)}</p>`) });
-      }
-    }
+    // Mail servers can take seconds, so a save that raised this does not wait for the email
+    if (email) emailOwner(workspaceId, title, message).catch((error) => logger.warn(`Notification email failed: ${error.message}`));
     return notification;
   } catch (error) {
     if (error.code === 11000) return null;
