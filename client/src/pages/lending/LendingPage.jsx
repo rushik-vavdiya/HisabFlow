@@ -10,7 +10,6 @@ import { useCan, useDataChanged, useDebounced } from "../../hooks/useApp.js";
 import { formatShortDate, relativeDay } from "../../utils/format.js";
 import { dialog } from "../../app/page.jsx";
 import { whatsappLink } from "./reminder.js";
-import { SmsButton } from "./SmsButton.jsx";
 
 const LendingEntryForm = dialog(() => import("./LendingForms.jsx"), "LendingEntryForm");
 
@@ -28,7 +27,7 @@ const SIDE = {
   settled: { text: "Settled", tone: "neutral" },
 };
 
-const PersonRow = ({ person, canRecord, gateway, onSettle }) => {
+const PersonRow = ({ person, canRecord, onSettle }) => {
   const side = SIDE[person.status];
   return (
     <li className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3.5">
@@ -46,14 +45,13 @@ const PersonRow = ({ person, canRecord, gateway, onSettle }) => {
         <span className="text-xs text-stone-500">{side.text}</span>
       </div>
       {/* Takes its own line on phones so the buttons stay easy to tap */}
-      <div className="flex w-full justify-end gap-2 sm:w-72">
+      <div className="flex w-full justify-end gap-2 sm:w-52">
         {person.status === "receive" && (
           <a href={whatsappLink(person)} target="_blank" rel="noreferrer"
             className="inline-flex h-7 items-center gap-1.5 rounded-full border border-stone-200 bg-surface px-3 text-xs font-medium text-stone-800 hover:bg-stone-50">
             <MessageCircle className="size-3.5" /> WhatsApp
           </a>
         )}
-        {person.status === "receive" && canRecord && <SmsButton party={person} gateway={gateway} />}
         {person.status !== "settled" && canRecord && <Button size="sm" variant="soft" icon={Check} onClick={() => onSettle(person)}>Settle</Button>}
       </div>
     </li>
@@ -100,7 +98,7 @@ export const LendingPage = () => {
           </EmptyState>
         ) : (
           <ul className="mt-2 divide-y divide-stone-100">
-            {list.items.map((person) => <PersonRow key={person.id} person={person} canRecord={can("record")} gateway={list.smsAvailable}
+            {list.items.map((person) => <PersonRow key={person.id} person={person} canRecord={can("record")}
               onSettle={(p) => setEntry({ party: p, kind: p.balance > 0 ? "got" : "gave", settle: true })} />)}
           </ul>
         )}

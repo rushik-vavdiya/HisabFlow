@@ -10,11 +10,6 @@ process.env.DB_NAME = "hisabflow_test";
 process.env.JWT_ACCESS_SECRET = "test-secret-that-is-at-least-32-characters-long";
 process.env.PAYMENT_GATEWAY = "sandbox";
 process.env.ENABLE_JOBS = "false";
-// A made-up gateway; tests replace fetch so nothing leaves the machine
-process.env.SMS_GATEWAY_URL = "http://sms.test/messages";
-process.env.SMS_GATEWAY_USERNAME = "test-user";
-process.env.SMS_GATEWAY_PASSWORD = "test-pass";
-process.env.SMS_OWNER_EMAIL = "lender@example.com";
 
 let replSet;
 export let app;

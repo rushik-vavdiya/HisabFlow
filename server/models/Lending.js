@@ -26,12 +26,6 @@ const partySchema = new mongoose.Schema(
     balance: paise(),
     // When to remind about the open balance
     dueDate: Date,
-    // Text them when the date arrives
-    smsReminder: { type: Boolean, default: false },
-    // The reminder date already texted
-    smsSentFor: Date,
-    smsSentAt: Date,
-    smsError: String,
     entries: [entrySchema],
     createdBy: userRef,
   },

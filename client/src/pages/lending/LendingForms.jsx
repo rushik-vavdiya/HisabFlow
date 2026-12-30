@@ -10,7 +10,7 @@ const balanceHint = (person) =>
   !person || !person.balance ? undefined : person.balance > 0 ? `Owes you ${formatMoney(person.balance)}` : `You owe ${formatMoney(-person.balance)}`;
 
 // Records money given or received. Pass a party to skip choosing one, and settle to prefill the open balance.
-const EntryModal = ({ party, people, smsAvailable, kind, settle, onClose, onSaved }) => {
+const EntryModal = ({ party, people, kind, settle, onClose, onSaved }) => {
   const { liquidOptions, refreshAccounts } = useLookups();
   const isNew = (v) => v.party !== NEW_PERSON;
   const fields = [
@@ -26,7 +26,6 @@ const EntryModal = ({ party, people, smsAvailable, kind, settle, onClose, onSave
     { name: "account", label: "Account", type: "select", required: false, options: liquidOptions,
       placeholder: "Don't change any account", hint: "Pick one to update its balance too" },
     { name: "dueDate", label: "Remind me on", type: "date", required: false, hint: "When to return or collect it" },
-    smsAvailable && !settle && { name: "smsReminder", label: "Also send them an SMS on that date, if they owe you", type: "checkbox", default: party?.smsReminder },
     { name: "note", label: "Note", required: false, full: true, placeholder: "What was it for?" },
   ].filter(Boolean);
 
@@ -34,7 +33,6 @@ const EntryModal = ({ party, people, smsAvailable, kind, settle, onClose, onSave
     <FormModal open wide title={settle ? `Settle with ${party.name}` : party ? party.name : "New entry"} onClose={onClose}
       fields={fields} success="Entry saved"
       onSubmit={async ({ party: chosen, ...body }) => {
-        if (!party && !body.smsReminder) delete body.smsReminder;
         const id = party?.id || (chosen === NEW_PERSON ? undefined : chosen);
         await lendingApi.addEntry(id ? { ...body, party: id, name: undefined, phone: undefined } : body);
         refreshAccounts();
@@ -46,13 +44,12 @@ const EntryModal = ({ party, people, smsAvailable, kind, settle, onClose, onSave
 };
 
 export const LendingEntryForm = (props) => {
-  const [lookup, setLookup] = useState(props.party ? { people: [], smsAvailable: props.party.smsAvailable } : null);
-  const needsLookup = !props.party;
+  const [people, setPeople] = useState(props.party ? [] : null);
   useEffect(() => {
-    if (!needsLookup) return;
-    lendingApi.list().then(setLookup).catch(() => setLookup({ people: [] }));
-  }, [needsLookup]);
-  return lookup && <EntryModal {...props} people={lookup.people} smsAvailable={lookup.smsAvailable} />;
+    if (props.party) return;
+    lendingApi.list().then((data) => setPeople(data.people)).catch(() => setPeople([]));
+  }, [props.party]);
+  return people && <EntryModal {...props} people={people} />;
 };
 
 export const PersonForm = ({ party, onClose, onSaved }) => (
@@ -68,9 +65,6 @@ export const PersonForm = ({ party, onClose, onSaved }) => (
 
 export const ReminderForm = ({ party, onClose, onSaved }) => (
   <FormModal open title="Set reminder" onClose={onClose} success="Reminder saved"
-    fields={[
-      { name: "dueDate", label: "Remind me on", type: "date", full: true, default: toInputDate(party.dueDate) || todayInput() },
-      party.smsAvailable && party.balance > 0 && { name: "smsReminder", label: "Also send them an SMS on that date", type: "checkbox", default: party.smsReminder },
-    ].filter(Boolean)}
+    fields={[{ name: "dueDate", label: "Remind me on", type: "date", full: true, default: toInputDate(party.dueDate) || todayInput() }]}
     onSubmit={async (body) => { await lendingApi.update(party.id, body); onSaved(); }} />
 );

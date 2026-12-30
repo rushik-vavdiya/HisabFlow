@@ -22,11 +22,6 @@ const envSchema = z.object({
   OTP_EXPIRES_MINUTES: z.coerce.number().int().min(1).max(60).default(10),
   PAYMENT_GATEWAY: z.enum(["sandbox", "none"]).default("none"),
   ENABLE_JOBS: z.stringbool().default(true),
-  // SMS reminders through the SMSGate Android app. Leave the username empty to switch them off.
-  SMS_GATEWAY_URL: z.url().default("https://api.sms-gate.app/3rdparty/v1/messages"),
-  SMS_GATEWAY_USERNAME: z.string().default(""),
-  SMS_GATEWAY_PASSWORD: z.string().default(""),
-  SMS_OWNER_EMAIL: z.string().default(""),
 });
 
 const parsed = envSchema.safeParse(process.env);

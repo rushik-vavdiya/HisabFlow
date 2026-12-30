@@ -20,15 +20,7 @@ export const updatePartySchema = z.object({
   notes: text(500).optional(),
   // An empty string removes the reminder
   dueDate: z.union([z.literal(""), dateField]).optional(),
-  smsReminder: z.boolean().optional(),
 });
-
-export const smsSettingSchema = z.object({
-  username: requiredText("Username", 120).regex(/^[^:\s]+$/, "Enter the username exactly as the app shows it"),
-  password: requiredText("Password", 200),
-});
-
-export const smsTestSchema = z.object({ phone: requiredText("Mobile number", 20).pipe(phone) });
 
 export const entrySchema = z
   .object({
@@ -39,7 +31,6 @@ export const entrySchema = z
     amount,
     date: dateField,
     dueDate: optionalDate,
-    smsReminder: z.boolean().optional(),
     account: optionalId,
     note: text(200).default(""),
   })

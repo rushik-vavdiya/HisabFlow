@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { useSearchParams } from "react-router-dom";
 import { Monitor, Moon, Sun } from "lucide-react";
 
 import { Avatar, Badge, Button, Card, PageHeader, Tabs } from "../../components/common/ui.jsx";
@@ -17,7 +16,6 @@ import { fetchCategories, transactionApi } from "../../features/transactions/tra
 import { setAccessToken } from "../../services/api.js";
 import { runAction, useCan, useFeature, useLookups } from "../../hooks/useApp.js";
 import { FeatureNotice } from "../../components/layout/ProtectedRoute.jsx";
-import { SmsTab } from "./SmsTab.jsx";
 import { formatDate, label, parseTags } from "../../utils/format.js";
 
 const ProfileTab = () => {
@@ -215,21 +213,17 @@ const RulesTab = () => {
 
 export const SettingsPage = () => {
   const can = useCan();
-  // A link can open a particular tab, as in /settings?tab=sms
-  const [params] = useSearchParams();
-  const [chosen, setTab] = useState(params.get("tab") || "profile");
+  const [tab, setTab] = useState("profile");
   const tabs = [
     ["profile", "Profile", ProfileTab, true],
     ["appearance", "Appearance", AppearanceTab, true],
     ["sessions", "Security", SessionsTab, true],
     ["workspace", "Workspace", WorkspaceTab, can("workspace")],
-    ["sms", "SMS", SmsTab, can("workspace")],
     ["categories", "Categories", CategoriesTab, true],
     ["rules", "Automation", RulesTab, true],
     ["audit", "Audit log", AuditTab, can("manage")],
   ].filter((t) => t[3]);
   const hasFeature = useFeature();
-  const tab = tabs.some((t) => t[0] === chosen) ? chosen : "profile";
   const Active = tabs.find((t) => t[0] === tab)[2];
   const feature = { rules: "automation", audit: "audit_log" }[tab];
   return (

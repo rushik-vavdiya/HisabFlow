@@ -7,7 +7,6 @@ import { addDays, dayKey, toDay, today } from "../utils/dates.js";
 import { formatMoney, sumPaise } from "../utils/money.js";
 import { searchRegex } from "../utils/query.js";
 import { findAccount, methodForAccount, postEntry, reverseEntry } from "./ledgerService.js";
-import { smsAvailable } from "./smsSettingService.js";
 import { notify } from "./notificationService.js";
 import { enforceLimit } from "./subscriptionService.js";
 
@@ -53,7 +52,6 @@ export const listParties = async (ctx, { view = "all", search } = {}) => {
   return {
     items: items.map(presentParty),
     totals: lendingTotals(all),
-    smsAvailable: await smsAvailable(ctx.workspace),
     people: all.map((p) => ({ id: String(p._id), name: p.name, balance: p.balance })).sort((a, b) => a.name.localeCompare(b.name)),
   };
 };
@@ -61,7 +59,7 @@ export const listParties = async (ctx, { view = "all", search } = {}) => {
 export const getParty = async (ctx, id) => {
   const party = await findParty(ctx, id);
   await party.populate("entries.account", "name type");
-  return { ...presentParty(party), smsAvailable: await smsAvailable(ctx.workspace) };
+  return presentParty(party);
 };
 
 // Raises the reminder once the date is inside the workspace's notice period
@@ -149,7 +147,6 @@ export const addEntry = async (ctx, data) => {
     else if (data.dueDate) party.dueDate = toDay(data.dueDate);
     // A date set for collecting does not carry over once the money is owed the other way
     else if (before * party.balance < 0) party.dueDate = undefined;
-    if (data.smsReminder !== undefined) party.smsReminder = data.smsReminder;
     await party.save({ session });
     return presentParty(party);
   });
