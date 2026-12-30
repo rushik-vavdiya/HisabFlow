@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { UserPlus } from "lucide-react";
 
@@ -12,12 +12,14 @@ const ROLE_INFO = [
   ["staff", "Records income, expenses and payments"],
 ];
 import { DataTable } from "../../components/tables/DataTable.jsx";
-import { FormModal } from "../../components/forms/FormFields.jsx";
 import { Select } from "../../components/forms/Field.jsx";
 import { fetchTeam, selectCurrentWorkspace, workspaceApi } from "../../features/workspace/workspaceSlice.js";
-import { runAction, useCan } from "../../hooks/useApp.js";
+import { runAction, useCan, useDataChanged } from "../../hooks/useApp.js";
 import { ROLES } from "../../utils/constants.js";
 import { formatDate, label } from "../../utils/format.js";
+import { dialog } from "../../app/page.jsx";
+
+const FormModal = dialog(() => import("../../components/forms/FormFields.jsx"), "FormModal");
 
 export const TeamPage = () => {
   const dispatch = useDispatch();
@@ -28,7 +30,9 @@ export const TeamPage = () => {
   const [inviting, setInviting] = useState(false);
   const roles = workspace.role === "owner" ? ROLES : ROLES.filter((r) => r.value !== "manager");
 
-  useEffect(() => { dispatch(fetchTeam()); }, [dispatch]);
+  const load = useCallback(() => dispatch(fetchTeam()), [dispatch]);
+  useEffect(() => { load(); }, [load]);
+  useDataChanged(load);
   const act = async (action, message) => { if (await runAction(action, message)) dispatch(fetchTeam()); };
   const editable = (m) => can("team") && m.role !== "owner" && m.id !== user.id && (workspace.role === "owner" || m.role !== "manager");
 

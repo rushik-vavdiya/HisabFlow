@@ -85,15 +85,19 @@ export const getUsage = async (workspaceId) => {
   return Object.fromEntries(entries);
 };
 
-let plansCache = { at: 0, rows: null };
+// Active plans, kept in memory for a minute and shared by requests that arrive together.
+// Admin edits clear it, which also drops a query that started before the edit.
+const PLANS_TTL = 60000;
+let plansCache = null;
 export const clearPlansCache = () => {
-  plansCache = { at: 0, rows: null };
+  plansCache = null;
 };
-export const listPlans = async () => {
-  if (plansCache.rows && Date.now() - plansCache.at < 60000) return plansCache.rows;
-  const rows = await Plan.find({ isActive: true }).sort({ price: 1 });
-  plansCache = { at: Date.now(), rows };
-  return rows;
+export const listPlans = () => {
+  if (plansCache && Date.now() - plansCache.at < PLANS_TTL) return plansCache.rows;
+  const entry = { at: Date.now(), rows: Plan.find({ isActive: true }).sort({ price: 1 }).exec() };
+  plansCache = entry;
+  entry.rows.catch(() => { if (plansCache === entry) plansCache = null; });
+  return entry.rows;
 };
 
 export const getSubscriptionOverview = async (ctx) => {

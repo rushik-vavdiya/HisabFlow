@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Download } from "lucide-react";
 
@@ -8,8 +8,11 @@ import { DataTable } from "../../components/tables/DataTable.jsx";
 import { AreaSeries, BarSeries, COLORS, DonutChart } from "../../components/charts/Charts.jsx";
 import { fetchReport, reportApi } from "../../features/dashboard/dashboardSlice.js";
 import { Link } from "react-router-dom";
-import { runAction, useCan, useFeature } from "../../hooks/useApp.js";
+import { runAction, useCan, useFeature, useDataChanged } from "../../hooks/useApp.js";
 import { formatDate, formatMonth, formatPeriod, label } from "../../utils/format.js";
+
+const MONTHLY_SERIES = [{ key: "income", name: "Income", color: COLORS.income }, { key: "expense", name: "Expenses", color: COLORS.expense }];
+const CASH_FLOW_SERIES = [{ key: "inflow", name: "Inflow", color: COLORS.accent }, { key: "outflow", name: "Outflow", color: COLORS.expense }];
 
 const money = (key, header, tone) => ({ key, header, align: "right", render: (r) => <Money value={r[key]} tone={tone} /> });
 const text = (key, header, format) => ({ key, header, render: (r) => (format ? format(r[key]) : r[key]) });
@@ -43,7 +46,9 @@ export const ReportsPage = () => {
   const [range, setRange] = useState({ range: "this_year" });
   const [tab, setTab] = useState("income");
 
-  useEffect(() => { if (isValidRange(range)) dispatch(fetchReport(range)); }, [dispatch, range]);
+  const load = useCallback(() => { if (isValidRange(range)) dispatch(fetchReport(range)); }, [dispatch, range]);
+  useEffect(() => { load(); }, [load]);
+  useDataChanged(load);
   if (error && !report) return <EmptyState title={error} />;
   if (!report) return <Spinner />;
 
@@ -68,12 +73,12 @@ export const ReportsPage = () => {
       <Tabs value={tab} onChange={setTab} tabs={[{ value: "income", label: "Income & expenses" }, { value: "cash", label: "Cash & accounts" }, { value: "loans", label: "Loans" }, { value: "spending", label: "Spending & bills" }]} />
       {tab === "income" && (
         <Card title="Monthly trend" className="mb-6">
-          <BarSeries data={report.monthly} xKey="period" formatX={formatMonth} series={[{ key: "income", name: "Income", color: COLORS.income }, { key: "expense", name: "Expenses", color: COLORS.expense }]} />
+          <BarSeries data={report.monthly} xKey="period" formatX={formatMonth} series={MONTHLY_SERIES} />
         </Card>
       )}
       {tab === "cash" && (
         <Card title="Cash flow trend" className="mb-6">
-          <AreaSeries data={report.cashFlow} xKey="period" formatX={formatPeriod} series={[{ key: "inflow", name: "Inflow", color: COLORS.accent }, { key: "outflow", name: "Outflow", color: COLORS.expense }]} />
+          <AreaSeries data={report.cashFlow} xKey="period" formatX={formatPeriod} series={CASH_FLOW_SERIES} />
         </Card>
       )}
       {tab === "spending" && (

@@ -54,20 +54,24 @@ export const listTransactions = async (ctx, query) => {
   const filter = buildFilter(ctx, query);
 
   const sort = parseSort(query.sort, ["date", "amount", "createdAt", "category"], { date: -1, createdAt: -1 });
-  const [result, [totals]] = await Promise.all([
-    paginate(Transaction, filter, { ...query, sort }, POPULATE),
+  const { page = 1, limit = 20 } = query;
+  const [items, [totals]] = await Promise.all([
+    Transaction.find(filter).sort(sort).skip((page - 1) * limit).limit(limit).populate(POPULATE),
+    // One pass over the matches gives both the count and the totals
     Transaction.aggregate([
       { $match: filter },
       {
         $group: {
           _id: null,
+          count: { $sum: 1 },
           income: { $sum: { $cond: [{ $eq: ["$classification", "income"] }, "$signedAmount", 0] } },
           expense: { $sum: { $cond: [{ $eq: ["$classification", "expense"] }, "$signedAmount", 0] } },
         },
       },
     ]),
   ]);
-  return { ...result, totals: { income: totals?.income || 0, expense: totals?.expense || 0 } };
+  const total = totals?.count || 0;
+  return { items, page, limit, total, pages: Math.max(1, Math.ceil(total / limit)), totals: { income: totals?.income || 0, expense: totals?.expense || 0 } };
 };
 
 const findTransaction = async (ctx, id, session) => {

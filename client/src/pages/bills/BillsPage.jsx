@@ -6,11 +6,14 @@ import { Plus } from "lucide-react";
 import { Badge, Button, Card, Money, PageHeader, StatCard, Tabs } from "../../components/common/ui.jsx";
 import { DataTable, Pagination } from "../../components/tables/DataTable.jsx";
 import { SearchInput, Select } from "../../components/forms/Field.jsx";
-import { BillForm, PayBillForm } from "./BillForms.jsx";
 import { fetchBills } from "../../features/bills/billSlice.js";
 import { useCan, useDataChanged, useDebounced } from "../../hooks/useApp.js";
 import { BILL_TYPES, options } from "../../utils/constants.js";
 import { formatDate, label, relativeDay } from "../../utils/format.js";
+import { dialog } from "../../app/page.jsx";
+
+const BillForm = dialog(() => import("./BillForms.jsx"), "BillForm");
+const PayBillForm = dialog(() => import("./BillForms.jsx"), "PayBillForm");
 
 export const BillsPage = () => {
   const dispatch = useDispatch();

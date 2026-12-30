@@ -1,14 +1,17 @@
 import { useCallback, useEffect, useState } from "react";
+import { useDataChanged } from "../../hooks/useApp.js";
 import { useDispatch, useSelector } from "react-redux";
 import { NavLink, useSearchParams } from "react-router-dom";
 import { Badge, Button, Card, Money, PageHeader, Tabs } from "../../components/common/ui.jsx";
 import { DataTable, Pagination } from "../../components/tables/DataTable.jsx";
 import { LoanPaymentTable } from "../../components/tables/ScheduleTable.jsx";
 import { Select } from "../../components/forms/Field.jsx";
-import { EmiPaymentModal } from "./EmiPaymentModal.jsx";
 import { fetchEmiHistory, fetchEmis } from "../../features/emi/emiSlice.js";
 import { fetchLoans } from "../../features/loans/loanSlice.js";
 import { formatDate } from "../../utils/format.js";
+import { dialog } from "../../app/page.jsx";
+
+const EmiPaymentModal = dialog(() => import("./EmiPaymentModal.jsx"), "EmiPaymentModal");
 
 const VIEWS = [
   ["upcoming", "Upcoming"], ["today", "Due today"], ["overdue", "Overdue"], ["partial", "Partially paid"],
@@ -41,6 +44,7 @@ export const EmiPage = ({ upcomingOnly }) => {
 
   const load = useCallback(() => dispatch(fetchEmis({ view, loan, page })), [dispatch, view, loan, page]);
   useEffect(() => { load(); }, [load]);
+  useDataChanged(load);
 
   return (
     <>
@@ -76,7 +80,9 @@ export const EmiHistoryPage = () => {
   const history = useSelector((state) => state.emi.history);
   const [loan, setLoan] = useState("");
   const [page, setPage] = useState(1);
-  useEffect(() => { dispatch(fetchEmiHistory({ loan, page })); }, [dispatch, loan, page]);
+  const load = useCallback(() => dispatch(fetchEmiHistory({ loan, page })), [dispatch, loan, page]);
+  useEffect(() => { load(); }, [load]);
+  useDataChanged(load);
 
   return (
     <>

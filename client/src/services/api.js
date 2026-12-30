@@ -1,5 +1,3 @@
-import axios from "axios";
-
 // Access token lives only in memory; the refresh token is an httpOnly cookie
 let accessToken = null;
 let workspaceId = localStorage.getItem("hisabflow.workspace");
@@ -10,7 +8,15 @@ const getCache = new Map();
 const inflight = new Map();
 let cacheGen = 0;
 
-export const api = axios.create({ baseURL: "/api/v1", withCredentials: true });
+// The HTTP client loads on first use, so pages that only read the boot requests never need it
+let clientPromise = null;
+const client = () => {
+  clientPromise ??= import("axios")
+    .then(({ default: axios }) => createClient(axios))
+    .catch((error) => { clientPromise = null; throw error; });
+  return clientPromise;
+};
+export const preloadClient = () => { client().catch(() => {}); };
 
 export const setAuthHandlers = (next) => {
   handlers = next;
@@ -23,10 +29,11 @@ export const clearApiCache = () => {
 };
 
 export const setWorkspaceId = (id) => {
+  const changed = id !== workspaceId;
   workspaceId = id;
   if (id) localStorage.setItem("hisabflow.workspace", id);
   else localStorage.removeItem("hisabflow.workspace");
-  clearApiCache();
+  if (changed) clearApiCache();
 };
 
 export const getWorkspaceId = () => workspaceId;
@@ -65,11 +72,11 @@ const requestRefresh = async () => {
       window.__HF.refresh = null;
       return await asAxios(pending);
     }
-    return await axios.post("/api/v1/auth/refresh", null, { withCredentials: true });
+    return await (await client()).plain.post("/api/v1/auth/refresh", null, { withCredentials: true });
   } catch (error) {
     if (error.response?.data?.code !== "REFRESH_CONFLICT") throw error;
     await new Promise((resolve) => setTimeout(resolve, 500));
-    return axios.post("/api/v1/auth/refresh", null, { withCredentials: true });
+    return (await client()).plain.post("/api/v1/auth/refresh", null, { withCredentials: true });
   }
 };
 
@@ -96,47 +103,53 @@ export const refreshSession = () => {
   return refreshPromise;
 };
 
-api.interceptors.request.use((config) => {
-  if (accessToken) config.headers.Authorization = `Bearer ${accessToken}`;
-  if (workspaceId) config.headers["X-Workspace-Id"] = workspaceId;
-  // One key per write; retries after a token refresh reuse it
-  if (config.method !== "get" && !config.headers["Idempotency-Key"]) {
-    config.headers["Idempotency-Key"] = crypto.randomUUID();
-  }
-  return config;
-});
+const createClient = (axios) => {
+  const api = axios.create({ baseURL: "/api/v1", withCredentials: true });
 
-api.interceptors.response.use(
-  (response) => response,
-  async (error) => {
-    const original = error.config;
-    const code = error.response?.data?.code;
-    if (error.response?.status === 401 && code === "TOKEN_EXPIRED" && !original._retried) {
-      original._retried = true;
-      await refreshSession();
-      return api(original);
+  api.interceptors.request.use((config) => {
+    if (accessToken) config.headers.Authorization = `Bearer ${accessToken}`;
+    if (workspaceId) config.headers["X-Workspace-Id"] = workspaceId;
+    // One key per write; retries after a token refresh reuse it
+    if (config.method !== "get" && !config.headers["Idempotency-Key"]) {
+      config.headers["Idempotency-Key"] = crypto.randomUUID();
     }
-    if (error.response?.status === 401 && code === "INVALID_TOKEN" && accessToken) {
-      setAccessToken(null);
-      handlers.sessionEnd();
+    return config;
+  });
+
+  api.interceptors.response.use(
+    (response) => response,
+    async (error) => {
+      const original = error.config;
+      const code = error.response?.data?.code;
+      if (error.response?.status === 401 && code === "TOKEN_EXPIRED" && !original._retried) {
+        original._retried = true;
+        await refreshSession();
+        return api(original);
+      }
+      if (error.response?.status === 401 && code === "INVALID_TOKEN" && accessToken) {
+        setAccessToken(null);
+        handlers.sessionEnd();
+      }
+      throw error;
     }
-    throw error;
-  }
-);
+  );
+
+  return { api, plain: axios };
+};
 
 const clone = (value) => (typeof structuredClone === "function" ? structuredClone(value) : JSON.parse(JSON.stringify(value)));
 const cacheKey = (url, params) => `${workspaceId || ""}|${url}|${JSON.stringify(params || {})}`;
 const ttlFor = (url) => (url.startsWith("/public/") ? 300000 : 20000);
 
 // Small helpers that return the data part of each response
-const unwrap = async (request) => (await request).data.data;
+const unwrap = async (send) => (await send((await client()).api)).data.data;
 export const get = (url, params) => {
   const key = cacheKey(url, params);
   const hit = getCache.get(key);
   if (hit && Date.now() - hit.t < hit.ttl) return Promise.resolve(clone(hit.data));
   if (inflight.has(key)) return inflight.get(key).then(clone);
   const gen = cacheGen;
-  const request = unwrap(api.get(url, { params }))
+  const request = unwrap((api) => api.get(url, { params }))
     .then((data) => {
       if (gen === cacheGen) getCache.set(key, { data, t: Date.now(), ttl: ttlFor(url) });
       inflight.delete(key);
@@ -149,11 +162,17 @@ export const get = (url, params) => {
   inflight.set(key, request);
   return request.then(clone);
 };
-const write = (request) => unwrap(request).finally(clearApiCache);
-export const post = (url, body = {}) => write(api.post(url, body));
-export const put = (url, body) => write(api.put(url, body));
-export const patch = (url, body) => write(api.patch(url, body));
-export const del = (url, body) => write(api.delete(url, { data: body }));
+// After a save, whatever is on screen reloads. Signing in, reading a notification and uploading a file change no figures.
+const QUIET = /^\/(auth|public|notifications)\/|\/attachments$/;
+const write = (url, send) => unwrap(send).finally(clearApiCache).then((data) => {
+  // After the caller's own steps, so a page it is leaving does not reload
+  if (!QUIET.test(url)) setTimeout(() => window.dispatchEvent(new Event("hisabflow:changed")));
+  return data;
+});
+export const post = (url, body = {}) => write(url, (api) => api.post(url, body));
+export const put = (url, body) => write(url, (api) => api.put(url, body));
+export const patch = (url, body) => write(url, (api) => api.patch(url, body));
+export const del = (url, body) => write(url, (api) => api.delete(url, { data: body }));
 
 export const readBootJson = async (key) => {
   const pending = window.__HF?.[key];
@@ -170,6 +189,7 @@ export const readBootJson = async (key) => {
 
 // Downloads a protected file
 export const download = async (url, fileName, params) => {
+  const { api } = await client();
   const response = await api.get(url, { params, responseType: "blob" });
   const href = URL.createObjectURL(response.data);
   const link = document.createElement("a");

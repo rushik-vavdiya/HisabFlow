@@ -76,31 +76,8 @@ export const useReveal = () => {
   return [ref, visible];
 };
 
-// Scroll position of an element through the viewport, 0 when it enters and 1 when it leaves
-export const useScrollProgress = () => {
-  const ref = useRef(null);
-  const [progress, setProgress] = useState(0);
-  useEffect(() => {
-    if (reducedMotion()) return undefined;
-    let frame;
-    const update = () => {
-      frame = null;
-      const node = ref.current;
-      if (!node) return;
-      const rect = node.getBoundingClientRect();
-      const total = rect.height + window.innerHeight;
-      setProgress(Math.min(1, Math.max(0, (window.innerHeight - rect.top) / total)));
-    };
-    const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => { window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onScroll); cancelAnimationFrame(frame); };
-  }, []);
-  return [ref, progress];
-};
-
-// Same scroll-linked transform as useScrollProgress, applied without React re-renders
+// Moves an element with its scroll position through the viewport, 0 when it enters and 1 when it leaves.
+// Geometry is measured only when the page changes size, so scrolling never forces a layout.
 export const useScrollTransform = (toTransform) => {
   const outer = useRef(null);
   const inner = useRef(null);
@@ -108,22 +85,44 @@ export const useScrollTransform = (toTransform) => {
   toTransformRef.current = toTransform;
 
   useEffect(() => {
-    if (reducedMotion()) return undefined;
-    let frame;
-    const update = () => {
-      frame = null;
-      const node = outer.current;
-      if (!node || !inner.current) return;
-      const rect = node.getBoundingClientRect();
-      const total = rect.height + window.innerHeight;
-      const progress = Math.min(1, Math.max(0, (window.innerHeight - rect.top) / total));
-      inner.current.style.transform = toTransformRef.current(progress);
+    const node = outer.current;
+    if (!node || reducedMotion()) return undefined;
+    let frame = 0;
+    let top = 0;
+    let height = 0;
+    let viewport = 0;
+    let scroll = 0;
+    let applied;
+    const apply = () => {
+      frame = 0;
+      if (!inner.current) return;
+      const progress = Math.min(1, Math.max(0, (viewport + scroll - top) / (height + viewport)));
+      const next = toTransformRef.current(progress);
+      if (next !== applied) inner.current.style.transform = applied = next;
     };
-    const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };
-    update();
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(apply); };
+    const measure = () => {
+      const rect = node.getBoundingClientRect();
+      scroll = window.scrollY;
+      viewport = window.innerHeight;
+      top = rect.top + scroll;
+      height = rect.height;
+    };
+    const onScroll = () => { scroll = window.scrollY; schedule(); };
+    const onResize = () => { measure(); schedule(); };
+    measure();
+    apply();
+    const observer = new ResizeObserver(onResize);
+    observer.observe(node);
+    observer.observe(document.body);
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => { window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onScroll); cancelAnimationFrame(frame); };
+    window.addEventListener("resize", onResize);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onResize);
+      cancelAnimationFrame(frame);
+    };
   }, []);
 
   return { outer, inner };

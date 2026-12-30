@@ -1,11 +1,12 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { AuthShell } from "./AuthShell.jsx";
 import { emailField, otpField, passwordField } from "./fields.js";
 import { AppForm } from "../../components/forms/FormFields.jsx";
 import { authApi, login, verifyEmail } from "../../features/auth/authSlice.js";
-import { runAction } from "../../hooks/useApp.js";
+import { runAction } from "../../utils/runAction.js";
+import { whenIdle } from "../../app/page.jsx";
 
 const linkClass = "link";
 
@@ -14,7 +15,17 @@ export const LoginPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
+  // Fetches the app behind the login page while the form is being filled in
+  useEffect(() => {
+    const timer = whenIdle(() => {
+      import("../../app/PrivateRoutes.jsx").catch(() => {});
+      import("../../components/layout/AppLayout.jsx").catch(() => {});
+    });
+    return () => clearTimeout(timer);
+  }, []);
+
   const handleLogin = async (body) => {
+    import("../dashboard/DashboardPage.jsx").catch(() => {});
     const result = await dispatch(login(body));
     if (result.error) {
       if (result.payload?.code === "EMAIL_NOT_VERIFIED") navigate("/verify-email", { state: { ...location.state, email: body.email } });

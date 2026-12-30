@@ -17,7 +17,8 @@ const contactSchema = z.object({
 
 const router = Router();
 router.get("/plans", (req, res, next) => {
-  res.set("Cache-Control", "public, max-age=60, stale-while-revalidate=300");
+  // The same for every visitor, so the CDN may keep it
+  res.set("Cache-Control", "public, max-age=60, s-maxage=60, stale-while-revalidate=600");
   next();
 }, handle("Plans", async () => ({ plans: await listPlans(), features: PLAN_FEATURES })));
 router.post("/contact", contactLimiter, validate(contactSchema), handle("Message sent", async (req) => {

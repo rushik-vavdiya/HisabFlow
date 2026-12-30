@@ -6,13 +6,15 @@ import { Plus } from "lucide-react";
 import { Avatar, Badge, Button, Card, Detail, EmptyState, Money, PageHeader, Spinner, StatCard, Tabs } from "../../components/common/ui.jsx";
 import { Modal, confirmAction } from "../../components/common/Modal.jsx";
 import { SearchInput } from "../../components/forms/Field.jsx";
-import { FormModal } from "../../components/forms/FormFields.jsx";
 import { DataTable } from "../../components/tables/DataTable.jsx";
 import { TransactionTable } from "../../components/tables/TransactionTable.jsx";
 import { contactApi, fetchContacts } from "../../features/planning/planningSlice.js";
 import { runAction, useCan, useDataChanged, useLoader } from "../../hooks/useApp.js";
 import { CONTACT_KINDS } from "../../utils/constants.js";
 import { formatDate } from "../../utils/format.js";
+import { dialog } from "../../app/page.jsx";
+
+const FormModal = dialog(() => import("../../components/forms/FormFields.jsx"), "FormModal");
 
 export const ContactForm = ({ contact, onClose, onSaved }) => (
   <FormModal open wide title={contact?.id ? "Edit contact" : "New contact"} onClose={onClose} success="Contact saved" defaults={contact}

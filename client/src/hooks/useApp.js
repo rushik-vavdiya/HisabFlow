@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import toast from "react-hot-toast";
 import { selectCurrentWorkspace } from "../features/workspace/workspaceSlice.js";
 import { fetchAccounts } from "../features/accounts/accountSlice.js";
 import { fetchCategories } from "../features/transactions/transactionSlice.js";
-import { getErrorMessage } from "../services/api.js";
-import { formatMoney } from "../utils/format.js";
+import { formatMoney } from "../utils/money.js";
+
+export { useLoader } from "./useLoader.js";
+export { runAction } from "../utils/runAction.js";
 
 // Returns a checker for the current workspace role's permissions
 export const useCan = () => {
@@ -40,33 +41,13 @@ export const useLookups = () => {
   };
 };
 
-// Loads detail data for a page and exposes a reload function
-export const useLoader = (load, deps) => {
-  const [data, setData] = useState(null);
-  const [error, setError] = useState(null);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const reload = useCallback(async () => {
-    try {
-      setError(null);
-      setData(await load());
-    } catch (err) {
-      setError(getErrorMessage(err));
-    }
-  }, deps);
-  useEffect(() => {
-    reload();
-  }, [reload]);
-  return { data, error, reload, loading: data == null && !error };
-};
-
 // Whether the workspace plan includes a feature
 export const useFeature = () => {
   const access = useSelector((state) => state.subscriptions.overview?.subscription.plan.access);
   return useCallback((feature) => Boolean(access?.includes(feature)), [access]);
 };
 
-// Lets global quick actions refresh whichever page is open
-export const notifyDataChanged = () => window.dispatchEvent(new Event("hisabflow:changed"));
+// Reloads what a page shows after any save (see services/api.js)
 export const useDataChanged = (callback) => {
   useEffect(() => {
     window.addEventListener("hisabflow:changed", callback);
@@ -98,16 +79,4 @@ export const useDismiss = (open, close) => {
     };
   }, [open, close]);
   return ref;
-};
-
-// Runs an action and shows a toast for the result
-export const runAction = async (action, success) => {
-  try {
-    const result = await action();
-    if (success) toast.success(success);
-    return result ?? true;
-  } catch (error) {
-    toast.error(getErrorMessage(error));
-    return false;
-  }
 };

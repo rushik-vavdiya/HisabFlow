@@ -130,24 +130,26 @@ const openEmis = (workspace, dueDate, limit = 10) =>
 export const getDashboard = async (ctx, query) => {
   const workspace = ctx.workspaceId;
   const { from, to } = resolveRange(query);
-  await refreshOverdue({ workspace });
   const now = today();
   const trendFrom = addMonths(monthBounds(monthKey(to)).from, -5);
   const span = diffDays(to, from) + 1;
   const previousFrom = ["this_month", "last_month"].includes(query.range || "this_month") ? addMonths(from, -1) : addDays(from, -span);
 
-  const [{ accounts, loans, bills, balances }, previous, goals, totals, monthly, categories, upcomingEmis, overdueEmis, recent] = await Promise.all([
-    loadBalances(workspace),
+  // Only the EMI lists depend on overdue marking, and only the cash flow depends on the accounts
+  const overdueMarked = refreshOverdue({ workspace });
+  const balancesLoaded = loadBalances(workspace);
+  const [{ accounts, loans, bills, balances }, flow, previous, goals, totals, monthly, categories, upcomingEmis, overdueEmis, recent] = await Promise.all([
+    balancesLoaded,
+    balancesLoaded.then((loaded) => cashFlow(workspace, from, to, loaded.accounts)),
     periodTotals(workspace, previousFrom, addDays(from, -1)),
     Goal.find({ workspace, status: "active" }).sort({ targetDate: 1 }).limit(4),
     periodTotals(workspace, from, to),
     monthlySeries(workspace, trendFrom, to),
     spendingByCategory(workspace, from, to),
-    openEmis(workspace, { $gte: now, $lte: addDays(now, 30) }),
-    openEmis(workspace, { $lt: now }, 50),
+    overdueMarked.then(() => openEmis(workspace, { $gte: now, $lte: addDays(now, 30) })),
+    overdueMarked.then(() => openEmis(workspace, { $lt: now }, 50)),
     Transaction.find({ workspace }).sort({ date: -1, createdAt: -1 }).limit(8).populate("account toAccount", "name type"),
   ]);
-  const flow = await cashFlow(workspace, from, to, accounts);
 
   const presentedBills = bills.map(presentBill);
   const overdue = [
@@ -185,13 +187,13 @@ export const getReport = async (ctx, query) => {
   const workspace = ctx.workspaceId;
   const { from, to } = resolveRange(query);
   const yearStart = new Date(Date.UTC(to.getUTCFullYear(), 0, 1));
-  const { accounts, loans, bills, balances } = await loadBalances(workspace);
-
-  const [totals, monthly, yearly, flow, categories, paymentMethods, emiPayments, yearToDate] = await Promise.all([
+  const balancesLoaded = loadBalances(workspace);
+  const [{ accounts, loans, bills, balances }, totals, monthly, yearly, flow, categories, paymentMethods, emiPayments, yearToDate] = await Promise.all([
+    balancesLoaded,
     periodTotals(workspace, from, to),
     monthlySeries(workspace, from, to),
     groupedTotals(workspace, new Date(0), to, "%Y"),
-    cashFlow(workspace, from, to, accounts),
+    balancesLoaded.then((loaded) => cashFlow(workspace, from, to, loaded.accounts)),
     spendingByCategory(workspace, from, to),
     paymentMethodBreakdown(workspace, from, to),
     LoanPayment.find({ workspace, date: { $gte: from, $lte: to } }).sort({ date: 1 }).populate("loan", "name type").populate("account", "name"),

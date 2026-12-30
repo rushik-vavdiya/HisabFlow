@@ -3,14 +3,16 @@ import { useDispatch, useSelector } from "react-redux";
 import { Plus } from "lucide-react";
 
 import { Button, Card, Detail, EmptyState, Money, PageHeader, Progress } from "../../components/common/ui.jsx";
-import { AccountForm } from "../../components/forms/AccountForms.jsx";
-import { FormModal } from "../../components/forms/FormFields.jsx";
-import { PaymentForm } from "../../components/forms/PaymentForm.jsx";
-import { TransactionForm } from "../../components/forms/TransactionForm.jsx";
 import { TransactionTable } from "../../components/tables/TransactionTable.jsx";
 import { accountApi, fetchAccounts, fetchCards } from "../../features/accounts/accountSlice.js";
 import { useCan, useDataChanged, useLoader } from "../../hooks/useApp.js";
 import { formatDate, formatMoney, todayInput, toRupees } from "../../utils/format.js";
+import { dialog } from "../../app/page.jsx";
+
+const AccountForm = dialog(() => import("../../components/forms/AccountForms.jsx"), "AccountForm");
+const FormModal = dialog(() => import("../../components/forms/FormFields.jsx"), "FormModal");
+const PaymentForm = dialog(() => import("../../components/forms/PaymentForm.jsx"), "PaymentForm");
+const TransactionForm = dialog(() => import("../../components/forms/TransactionForm.jsx"), "TransactionForm");
 
 const CardTransactions = ({ id, version }) => {
   const { data } = useLoader(() => accountApi.getCard(id), [id, version]);

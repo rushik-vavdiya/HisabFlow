@@ -4,12 +4,14 @@ import { Plus } from "lucide-react";
 
 import { Badge, Button, Card, EmptyState, Money, PageHeader, Progress, StatCard, Tabs } from "../../components/common/ui.jsx";
 import { Modal, confirmAction } from "../../components/common/Modal.jsx";
-import { FormModal } from "../../components/forms/FormFields.jsx";
 import { DataTable } from "../../components/tables/DataTable.jsx";
 import { fetchGoals, goalApi } from "../../features/planning/planningSlice.js";
 import { runAction, useCan, useDataChanged, useLookups } from "../../hooks/useApp.js";
 import { GOAL_CATEGORIES } from "../../utils/constants.js";
 import { formatDate, label, todayInput, toInputDate, toRupees } from "../../utils/format.js";
+import { dialog } from "../../app/page.jsx";
+
+const FormModal = dialog(() => import("../../components/forms/FormFields.jsx"), "FormModal");
 
 
 export const GoalsPage = () => {

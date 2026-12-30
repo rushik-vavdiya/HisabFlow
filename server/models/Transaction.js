@@ -39,9 +39,12 @@ const transactionSchema = new mongoose.Schema(
   { timestamps: { createdAt: true, updatedAt: false } }
 );
 
-transactionSchema.index({ workspace: 1, date: -1 });
+// Newest-first lists, in the two orders the pages ask for
+transactionSchema.index({ workspace: 1, date: -1, _id: -1 });
+transactionSchema.index({ workspace: 1, date: -1, createdAt: -1 });
 transactionSchema.index({ workspace: 1, account: 1, date: -1 });
-transactionSchema.index({ workspace: 1, classification: 1, date: -1 });
+// Income and expense totals can be answered from this index alone
+transactionSchema.index({ workspace: 1, classification: 1, date: -1, category: 1, signedAmount: 1 });
 transactionSchema.index({ workspace: 1, occurrenceId: 1 }, { unique: true, partialFilterExpression: { occurrenceId: { $type: "string" } } });
 
 // Ledger entries are immutable; only the reversal link may be set once

@@ -29,6 +29,11 @@ app.use(pinoHttp({
 app.use(express.json({ limit: "200kb" }));
 app.use(cookieParser());
 
+// Answers belong to one user unless a route says otherwise, so shared caches must not keep them
+app.use("/api", (req, res, next) => {
+  res.set("Cache-Control", "private, no-cache");
+  next();
+});
 app.use("/api/v1", apiLimiter, routes);
 
 app.use(notFound);

@@ -2,18 +2,23 @@ import { useCallback, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router-dom";
 import { ArrowLeftRight, Plus, Receipt, TrendingDown, TrendingUp } from "lucide-react";
-import { TransactionForm } from "../../components/forms/TransactionForm.jsx";
-import { TransferForm } from "../../components/forms/AccountForms.jsx";
-import { BillForm } from "../bills/BillForms.jsx";
 import { fetchAccounts } from "../../features/accounts/accountSlice.js";
 import { AnimatedMoney, Button, Card, EmptyState, Money, PageHeader, PageSkeleton, Progress, Trend } from "../../components/common/ui.jsx";
 import { DateRangeFilter, isValidRange } from "../../components/common/DateRangeFilter.jsx";
 import { AreaSeries, BarSeries, COLORS, DonutChart } from "../../components/charts/Charts.jsx";
 import { TransactionTable } from "../../components/tables/TransactionTable.jsx";
-import { TransactionDetails } from "../transactions/TransactionDetails.jsx";
 import { fetchDashboard } from "../../features/dashboard/dashboardSlice.js";
 import { useCan, useDataChanged } from "../../hooks/useApp.js";
 import { formatDate, formatMonth, formatPeriod, relativeDay } from "../../utils/format.js";
+import { dialog } from "../../app/page.jsx";
+
+const TransactionForm = dialog(() => import("../../components/forms/TransactionForm.jsx"), "TransactionForm");
+const TransferForm = dialog(() => import("../../components/forms/AccountForms.jsx"), "TransferForm");
+const BillForm = dialog(() => import("../bills/BillForms.jsx"), "BillForm");
+const TransactionDetails = dialog(() => import("../transactions/TransactionDetails.jsx"), "TransactionDetails");
+
+const MONTHLY_SERIES = [{ key: "income", name: "Income", color: COLORS.income }, { key: "expense", name: "Expenses", color: COLORS.expense }];
+const CASH_FLOW_SERIES = [{ key: "inflow", name: "Inflow", color: COLORS.income }, { key: "outflow", name: "Outflow", color: COLORS.expense }];
 
 const ViewAll = ({ to }) => <Link to={to} className="link text-xs">View all</Link>;
 
@@ -111,6 +116,7 @@ export const DashboardPage = () => {
   }, [dispatch, range]);
   useEffect(() => { load(); }, [load]);
   useDataChanged(load);
+  const openTransaction = useCallback((t) => setSelected(t.id), []);
 
   if (error && !summary) return <EmptyState title={error} />;
   if (!summary) return <PageSkeleton />;
@@ -161,13 +167,13 @@ export const DashboardPage = () => {
           <Timeline items={due} />
         </Card>
         <Card title="Recent transactions" action={<ViewAll to="/transactions" />}>
-          <TransactionTable rows={summary.recentTransactions} onSelect={(t) => setSelected(t.id)} />
+          <TransactionTable rows={summary.recentTransactions} onSelect={openTransaction} />
         </Card>
       </div>
 
       <div className="mb-5 grid gap-5 lg:grid-cols-3">
         <Card title="Income and expenses" subtitle="Last six months" className="lg:col-span-2">
-          <BarSeries data={charts.monthly} xKey="period" formatX={formatMonth} height={340} series={[{ key: "income", name: "Income", color: COLORS.income }, { key: "expense", name: "Expenses", color: COLORS.expense }]} />
+          <BarSeries data={charts.monthly} xKey="period" formatX={formatMonth} height={340} series={MONTHLY_SERIES} />
         </Card>
         <Card title="Balance sheet">
           <div>
@@ -189,7 +195,7 @@ export const DashboardPage = () => {
 
       <div className="mb-5 grid gap-5 lg:grid-cols-2">
         <Card title="Cash flow" subtitle="Money moving through liquid accounts">
-          <AreaSeries data={charts.cashFlow} xKey="period" formatX={formatPeriod} series={[{ key: "inflow", name: "Inflow", color: COLORS.income }, { key: "outflow", name: "Outflow", color: COLORS.expense }]} />
+          <AreaSeries data={charts.cashFlow} xKey="period" formatX={formatPeriod} series={CASH_FLOW_SERIES} />
         </Card>
         <Card title="Expense categories"><DonutChart data={charts.expenseCategories} nameKey="category" valueKey="total" /></Card>
       </div>

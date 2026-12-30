@@ -192,7 +192,8 @@ export const createLoan = (ctx, data) =>
 // Adds progress figures to a loan
 export const presentLoan = (loan, open = []) => {
   const data = loan.toJSON();
-  const overdue = open.filter((i) => i.dueDate < today());
+  const now = today();
+  const overdue = open.filter((i) => i.dueDate < now);
   data.remainingInterest = sumPaise(open, (i) => i.interestComponent - i.paidInterest);
   data.overdueCount = overdue.length;
   data.overdueAmount = sumPaise(overdue, (i) => i.remainingAmount);
@@ -203,7 +204,8 @@ export const presentLoan = (loan, open = []) => {
 };
 
 const groupOpen = async (workspaceId) => {
-  const open = await Installment.find({ workspace: workspaceId, isCurrent: true, status: { $in: OPEN_STATUSES } }).sort({ dueDate: 1 }).lean();
+  const open = await Installment.find({ workspace: workspaceId, isCurrent: true, status: { $in: OPEN_STATUSES } })
+    .select("loan dueDate interestComponent paidInterest remainingAmount").lean();
   const byLoan = new Map();
   for (const item of open) {
     const key = String(item.loan);
@@ -214,21 +216,28 @@ const groupOpen = async (workspaceId) => {
 };
 
 export const listLoans = async (ctx, query = {}) => {
-  await refreshOverdue({ workspace: ctx.workspaceId });
   const filter = { workspace: ctx.workspaceId };
   if (query.type) filter.type = query.type;
   if (query.status === "active") filter.status = "active";
   if (query.status === "completed") filter.status = { $in: ["completed", "closed"] };
   if (query.search) filter.$or = [{ name: searchRegex(query.search) }, { partyName: searchRegex(query.search) }, { referenceNumber: searchRegex(query.search) }];
 
-  const [loans, byLoan] = await Promise.all([Loan.find(filter).populate("account", "name type").sort({ createdAt: -1 }), groupOpen(ctx.workspaceId)]);
+  const [loans, byLoan] = await Promise.all([
+    Loan.find(filter).populate("account", "name type").sort({ createdAt: -1 }),
+    refreshOverdue({ workspace: ctx.workspaceId }).then(() => groupOpen(ctx.workspaceId)),
+  ]);
   const items = loans.map((loan) => presentLoan(loan, byLoan.get(String(loan._id))));
   return query.status === "overdue" ? items.filter((loan) => loan.overdueCount > 0) : items;
 };
 
 // Combined figures across all loans, split by borrowed and lent
 export const getLoanOverview = async (ctx) => {
-  const loans = await listLoans(ctx);
+  const [loans, nextEmi] = await Promise.all([
+    listLoans(ctx),
+    Installment.findOne({ workspace: ctx.workspaceId, isCurrent: true, status: { $in: ["pending", "partial"] }, dueDate: { $gte: today() } })
+      .sort({ dueDate: 1 })
+      .populate("loan", "name type"),
+  ]);
   const summarize = (type) => {
     const group = loans.filter((loan) => loan.type === type);
     const active = group.filter((loan) => loan.status === "active");
@@ -244,9 +253,6 @@ export const getLoanOverview = async (ctx) => {
       completedCount: group.length - active.length,
     };
   };
-  const nextEmi = await Installment.findOne({ workspace: ctx.workspaceId, isCurrent: true, status: { $in: ["pending", "partial"] }, dueDate: { $gte: today() } })
-    .sort({ dueDate: 1 })
-    .populate("loan", "name type");
   return { borrowed: summarize("borrowed"), lent: summarize("lent"), nextEmi };
 };
 

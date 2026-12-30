@@ -1,5 +1,5 @@
 import { createResourceSlice } from "../../app/resourceSlice.js";
-import { get, patch, post, readBootJson } from "../../services/api.js";
+import { get, patch, post } from "../../services/api.js";
 
 export const subscriptionApi = {
   change: (planCode, billingCycle = "monthly") => post("/subscriptions/change", { planCode, billingCycle }),
@@ -20,17 +20,6 @@ export const adminApi = {
   updateSubscription: (id, body) => patch(`/admin/subscriptions/${id}`, body),
   messages: (params) => get("/admin/messages", params),
   updateMessage: (id, isResolved) => patch(`/admin/messages/${id}`, { isResolved }),
-};
-
-export const publicApi = {
-  plans: async () => {
-    try {
-      return (await readBootJson("plans")) ?? get("/public/plans");
-    } catch {
-      return get("/public/plans");
-    }
-  },
-  contact: (body) => post("/public/contact", body),
 };
 
 const { reducer, thunks } = createResourceSlice("subscriptions", {

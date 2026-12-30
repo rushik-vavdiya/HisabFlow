@@ -49,10 +49,7 @@ export const ProtectedRoute = ({ needWorkspace = true }) => {
   }, [dispatch, user, loaded]);
 
   useEffect(() => {
-    if (!user) return undefined;
-    import("./AppLayout.jsx");
-    import("../../pages/dashboard/DashboardPage.jsx");
-    return undefined;
+    if (user) import("./AppLayout.jsx");
   }, [user]);
 
   if (!ready) return <Spinner />;

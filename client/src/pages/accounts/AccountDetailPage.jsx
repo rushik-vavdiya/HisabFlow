@@ -6,10 +6,15 @@ import { confirmAction } from "../../components/common/Modal.jsx";
 import { AreaSeries, COLORS } from "../../components/charts/Charts.jsx";
 import { DataTable } from "../../components/tables/DataTable.jsx";
 import { inputClass } from "../../components/forms/Field.jsx";
-import { AccountForm, FundsForm, ReconcileForm, TransferForm } from "../../components/forms/AccountForms.jsx";
 import { accountApi, fetchAccounts } from "../../features/accounts/accountSlice.js";
-import { runAction, useCan, useLoader } from "../../hooks/useApp.js";
+import { runAction, useCan, useLoader, useDataChanged } from "../../hooks/useApp.js";
 import { formatDate, formatShortDate, label, toInputDate } from "../../utils/format.js";
+import { dialog } from "../../app/page.jsx";
+
+const AccountForm = dialog(() => import("../../components/forms/AccountForms.jsx"), "AccountForm");
+const FundsForm = dialog(() => import("../../components/forms/AccountForms.jsx"), "FundsForm");
+const ReconcileForm = dialog(() => import("../../components/forms/AccountForms.jsx"), "ReconcileForm");
+const TransferForm = dialog(() => import("../../components/forms/AccountForms.jsx"), "TransferForm");
 
 export const AccountDetailPage = () => {
   const { id } = useParams();
@@ -19,6 +24,7 @@ export const AccountDetailPage = () => {
   const [range, setRange] = useState({ from: "", to: "" });
   const [modal, setModal] = useState(null);
   const { data, error, reload } = useLoader(() => accountApi.statement(id, range), [id, range.from, range.to]);
+  useDataChanged(reload);
 
   if (error) return <EmptyState title={error} />;
   if (!data) return <PageSkeleton />;

@@ -4,11 +4,11 @@ import { useSelector } from "react-redux";
 import { ArrowLeftRight, ArrowUpRight, BadgeIndianRupee, Check, CircleHelp, FileText, LifeBuoy, Plus, Receipt, ShieldCheck, TrendingDown, TrendingUp, Users } from "lucide-react";
 import { Bento, ClosingCta, Container, CtaLink, PageIntro, Pill, Reveal, Scribble, SectionHead } from "./SiteLayout.jsx";
 import { FAQS } from "./faqData.js";
-import { CycleToggle, PlanCards, PlanComparison } from "../../components/plans/Pricing.jsx";
+import { CycleToggle, LIMIT_LABELS, PLAN_FEATURES, PlanCards, PlanComparison } from "../../components/plans/Pricing.jsx";
 import { SearchInput } from "../../components/forms/Field.jsx";
 import { Button, EmptyState, Spinner } from "../../components/common/ui.jsx";
-import { publicApi } from "../../features/subscriptions/subscriptionSlice.js";
-import { useLoader } from "../../hooks/useApp.js";
+import { publicApi } from "../../services/publicApi.js";
+import { useLoader } from "../../hooks/useLoader.js";
 import { useCountUp, useCountUpText, useReveal, useScrollTransform } from "../../hooks/useMotion.js";
 
 const inr = (n) => n.toLocaleString("en-IN");
@@ -42,12 +42,37 @@ const FaqList = ({ items }) => (
   </div>
 );
 
+// Same shape as the real plans, so the page holds their space while they load
+const PLAN_SHAPE = {
+  features: PLAN_FEATURES,
+  plans: [
+    ["free", "Free", "For keeping track of personal money.", 0, 0, [5, 5, 2, 500, 20], ["Accounts, income and expenses", "Bills, loans and EMI tracking", "Budgets and reports"], 0],
+    ["pro", "Pro", "For households and freelancers who plan ahead.", 49900, 499000, [20, 25, 5, 10000, 200], ["Everything in Free", "Higher usage limits"], 6],
+    ["business", "Business", "For small businesses with customers and a team.", 149900, 1499000, [200, 500, 50, 100000, 5000], ["Everything in Pro", "Room for a larger team"], 8],
+  ].map(([code, name, description, price, yearlyPrice, limits, features, included]) => ({
+    id: code, code, name, description, price, yearlyPrice, features,
+    limits: Object.fromEntries(Object.keys(LIMIT_LABELS).map((key, i) => [key, limits[i]])),
+    access: Object.keys(PLAN_FEATURES).slice(0, included),
+  })),
+};
+
 const PricingSection = ({ compare }) => {
-  const user = useSelector((state) => state.auth.user);
   const { data, error, reload } = useLoader(publicApi.plans, []);
-  const [cycle, setCycle] = useState("monthly");
   if (error) return <EmptyState title="Plans could not be loaded"><Button variant="secondary" className="mt-3" onClick={reload}>Try again</Button></EmptyState>;
-  if (!data) return <Spinner />;
+  if (!data) {
+    return (
+      <div className="relative">
+        <div className="absolute inset-x-0 top-0"><Spinner /></div>
+        <div className="invisible" aria-hidden="true" inert><PricingPlans data={PLAN_SHAPE} compare={compare} /></div>
+      </div>
+    );
+  }
+  return <PricingPlans data={data} compare={compare} />;
+};
+
+const PricingPlans = ({ data, compare }) => {
+  const user = useSelector((state) => state.auth.user);
+  const [cycle, setCycle] = useState("monthly");
   return (
     <>
       <div className="mb-10 flex justify-center"><CycleToggle value={cycle} onChange={setCycle} plans={data.plans} /></div>
@@ -479,25 +504,47 @@ const FaqTeaser = () => (
 
 /* ================= Home ================= */
 
-export const HomePage = () => (
-  <>
-    <Hero />
-    <Ticker />
-    <StatsBand />
-    <FeatureBento />
-    <Steps />
-    <Audiences />
-    <section className="border-t border-stone-200 bg-surface">
-      <Container className="py-20 sm:py-28">
-        <SectionHead eyebrow="Pricing" title={<>Plans that grow <em>with you.</em></>} center>Pay monthly, or choose yearly and save.</SectionHead>
-        <PricingSection />
-        <div className="mt-10 text-center"><ArrowLink to="/pricing">Compare every feature</ArrowLink></div>
-      </Container>
-    </section>
-    <FaqTeaser />
-    <ClosingCta />
-  </>
-);
+// The first visit paints the hero before the sections below it are built. Reloads and in-app visits build the whole
+// page at once, so the browser can return to an earlier scroll position.
+const isFirstPaint = () => document.getElementById("root").childElementCount === 0 && !window.location.hash
+  && performance.getEntriesByType("navigation")[0]?.type === "navigate";
+
+const useStages = (count) => {
+  const [stage, setStage] = useState(() => (isFirstPaint() ? 0 : count));
+  useEffect(() => {
+    if (stage >= count) return undefined;
+    let timer;
+    const next = () => { timer = setTimeout(() => setStage(stage + 1)); };
+    const frame = document.hidden ? next() : requestAnimationFrame(next);
+    return () => { cancelAnimationFrame(frame); clearTimeout(timer); };
+  }, [stage, count]);
+  return stage;
+};
+
+export const HomePage = () => {
+  const stage = useStages(3);
+  return (
+    <>
+      <Hero />
+      <Ticker />
+      {stage > 0 && <><StatsBand /><FeatureBento /></>}
+      {stage > 1 && <><Steps /><Audiences /></>}
+      {stage > 2 ? (
+        <>
+          <section className="border-t border-stone-200 bg-surface">
+            <Container className="py-20 sm:py-28">
+              <SectionHead eyebrow="Pricing" title={<>Plans that grow <em>with you.</em></>} center>Pay monthly, or choose yearly and save.</SectionHead>
+              <PricingSection />
+              <div className="mt-10 text-center"><ArrowLink to="/pricing">Compare every feature</ArrowLink></div>
+            </Container>
+          </section>
+          <FaqTeaser />
+          <ClosingCta />
+        </>
+      ) : <div className="min-h-[200vh]" />}
+    </>
+  );
+};
 
 /* ================= Pricing ================= */
 

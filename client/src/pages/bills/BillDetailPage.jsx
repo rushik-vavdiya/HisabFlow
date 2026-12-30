@@ -4,16 +4,20 @@ import { Badge, Button, Card, Detail, EmptyState, Money, PageHeader, Progress, S
 import { confirmAction } from "../../components/common/Modal.jsx";
 import { DataTable } from "../../components/tables/DataTable.jsx";
 import { AttachmentLink } from "../../components/forms/FileUpload.jsx";
-import { BillForm, PayBillForm } from "./BillForms.jsx";
 import { billApi } from "../../features/bills/billSlice.js";
-import { runAction, useCan, useLoader } from "../../hooks/useApp.js";
+import { runAction, useCan, useLoader, useDataChanged } from "../../hooks/useApp.js";
 import { formatDate, label } from "../../utils/format.js";
+import { dialog } from "../../app/page.jsx";
+
+const BillForm = dialog(() => import("./BillForms.jsx"), "BillForm");
+const PayBillForm = dialog(() => import("./BillForms.jsx"), "PayBillForm");
 
 export const BillDetailPage = () => {
   const { id } = useParams();
   const can = useCan();
   const [modal, setModal] = useState(null);
   const { data: bill, error, reload } = useLoader(() => billApi.get(id), [id]);
+  useDataChanged(reload);
   if (error) return <EmptyState title={error} />;
   if (!bill) return <Spinner />;
   const open = ["unpaid", "partial"].includes(bill.status);

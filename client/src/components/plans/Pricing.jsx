@@ -1,5 +1,5 @@
 import { Check } from "lucide-react";
-import { formatMoney } from "../../utils/format.js";
+import { formatMoney } from "../../utils/money.js";
 
 export const PLAN_FEATURES = {
   insights: "Insights and cash-flow forecast",

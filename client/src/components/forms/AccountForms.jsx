@@ -6,6 +6,15 @@ import { todayInput, toRupees } from "../../utils/format.js";
 
 const CARD_KEYS = ["creditLimit", "statementDay", "dueDay", "minimumDuePercent", "interestRate", "lateFee"];
 
+// What each account type is asked about besides its name and balance. Cash has no provider or number.
+const DETAILS = {
+  bank: { institution: "Bank name", accountNumber: "Account number (last digits)" },
+  cash: {},
+  upi: { institution: "UPI app", accountNumber: "Mobile number (last digits)" },
+  wallet: { institution: "Wallet provider", accountNumber: "Mobile number (last digits)" },
+  credit_card: { institution: "Card issuer", accountNumber: "Card number (last digits)" },
+};
+
 // Splits flat card fields into the nested card object
 const nestCard = (body) => {
   const card = {};
@@ -18,14 +27,15 @@ const nestCard = (body) => {
 };
 
 export const AccountForm = ({ account, cardOnly, onClose, onSaved }) => {
-  const isCard = (v) => cardOnly || (account?.type || v.type) === "credit_card";
-  const hidden = (v) => !isCard(v);
+  const typeOf = (v) => (cardOnly ? "credit_card" : account?.type || v.type);
+  const hidden = (v) => typeOf(v) !== "credit_card";
+  const detail = (name) => ({ name, label: (v) => DETAILS[typeOf(v)]?.[name], hidden: (v) => !DETAILS[typeOf(v)]?.[name], required: false, keepEmpty: true });
   const fields = [
     { name: "name", label: "Name" },
     !account && !cardOnly && { name: "type", label: "Type", type: "select", options: ACCOUNT_TYPES, default: "bank" },
-    { name: "institution", label: "Bank / provider", required: false, keepEmpty: true },
-    { name: "accountNumber", label: "Account / card number (last digits)", required: false, keepEmpty: true },
-    !account && { name: "openingBalance", label: cardOnly ? "Current outstanding (₹)" : "Opening balance (₹)", type: "money", allowZero: true, default: "0" },
+    detail("institution"),
+    detail("accountNumber"),
+    !account && { name: "openingBalance", label: (v) => (hidden(v) ? "Opening balance (₹)" : "Current outstanding (₹)"), type: "money", allowZero: true, default: "0" },
     !account && { name: "openingDate", label: "Opening date", type: "date", default: todayInput() },
     { name: "creditLimit", label: "Credit limit (₹)", type: "money", hidden },
     { name: "statementDay", label: "Statement day", type: "number", min: 1, max: 31, default: 1, hidden },

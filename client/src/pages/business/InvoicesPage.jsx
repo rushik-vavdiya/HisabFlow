@@ -6,14 +6,16 @@ import { Download, Plus } from "lucide-react";
 import { Avatar, Badge, Button, Card, EmptyState, Money, PageHeader, PageSkeleton, StatCard, Tabs } from "../../components/common/ui.jsx";
 import { confirmAction } from "../../components/common/Modal.jsx";
 import { SearchInput } from "../../components/forms/Field.jsx";
-import { PaymentForm } from "../../components/forms/PaymentForm.jsx";
 import { DataTable, Pagination } from "../../components/tables/DataTable.jsx";
-import { InvoiceEditor } from "./InvoiceEditor.jsx";
 import { fetchInvoices, invoiceApi } from "../../features/planning/planningSlice.js";
 import { selectCurrentWorkspace } from "../../features/workspace/workspaceSlice.js";
 import { runAction, useCan, useDataChanged, useDebounced, useLoader } from "../../hooks/useApp.js";
 import { options } from "../../utils/constants.js";
 import { formatDate, formatMoney, label } from "../../utils/format.js";
+import { dialog } from "../../app/page.jsx";
+
+const PaymentForm = dialog(() => import("../../components/forms/PaymentForm.jsx"), "PaymentForm");
+const InvoiceEditor = dialog(() => import("./InvoiceEditor.jsx"), "InvoiceEditor");
 
 const PayInvoiceForm = ({ invoice, onClose, onSaved }) => (
   <PaymentForm title={`Record payment for ${invoice.number}`} amount={invoice.remainingAmount} liquidOnly submitLabel="Record payment"
@@ -75,6 +77,7 @@ export const InvoiceDetailPage = () => {
   const workspace = useSelector(selectCurrentWorkspace);
   const [modal, setModal] = useState(null);
   const { data: invoice, error, reload } = useLoader(() => invoiceApi.get(id), [id]);
+  useDataChanged(reload);
   if (error) return <EmptyState title={error} />;
   if (!invoice) return <PageSkeleton />;
   const open = ["unpaid", "partial"].includes(invoice.status);

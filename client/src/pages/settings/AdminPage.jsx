@@ -1,12 +1,14 @@
 import { useState } from "react";
 import { Avatar, Badge, Button, Card, EmptyState, Money, PageHeader, Progress, Spinner, StatCard, Tabs } from "../../components/common/ui.jsx";
 import { DataTable, Pagination } from "../../components/tables/DataTable.jsx";
-import { FormModal } from "../../components/forms/FormFields.jsx";
 import { SearchInput, Select } from "../../components/forms/Field.jsx";
 import { PLAN_FEATURES, priceFor, yearlyPrice } from "../../components/plans/Pricing.jsx";
 import { adminApi } from "../../features/subscriptions/subscriptionSlice.js";
 import { runAction, useLoader } from "../../hooks/useApp.js";
 import { formatDate, formatMoney, label, toRupees } from "../../utils/format.js";
+import { dialog } from "../../app/page.jsx";
+
+const FormModal = dialog(() => import("../../components/forms/FormFields.jsx"), "FormModal");
 
 const LIMITS = ["accounts", "loans", "members", "transactionsPerMonth", "bills"];
 

@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { ArrowLeft, Loader2 } from "lucide-react";
 import { Link } from "react-router-dom";
-import { formatMoney, label } from "../../utils/format.js";
+import { formatMoney, label } from "../../utils/money.js";
 import { usePreferences } from "../../hooks/usePreferences.js";
 import { useCountUp, useCountUpText } from "../../hooks/useMotion.js";
 

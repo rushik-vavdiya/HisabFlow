@@ -6,11 +6,13 @@ import toast from "react-hot-toast";
 import { Badge, Button, Card, EmptyState, Money, PageHeader, Progress, StatCard, Trend } from "../../components/common/ui.jsx";
 import { confirmAction } from "../../components/common/Modal.jsx";
 import { inputClass } from "../../components/forms/Field.jsx";
-import { FormModal } from "../../components/forms/FormFields.jsx";
 import { BarSeries, COLORS } from "../../components/charts/Charts.jsx";
 import { budgetApi, fetchBudgetHistory, fetchBudgets } from "../../features/budgets/budgetSlice.js";
 import { runAction, useCan, useDataChanged, useLookups } from "../../hooks/useApp.js";
 import { currentMonth, formatMoney, formatMonth, toRupees } from "../../utils/format.js";
+import { dialog } from "../../app/page.jsx";
+
+const FormModal = dialog(() => import("../../components/forms/FormFields.jsx"), "FormModal");
 
 export const BudgetsPage = () => {
   const dispatch = useDispatch();

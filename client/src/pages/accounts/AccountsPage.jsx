@@ -5,10 +5,13 @@ import { ArrowLeftRight, Plus } from "lucide-react";
 
 import { Button, Card, Money, PageHeader, Progress, StatCard } from "../../components/common/ui.jsx";
 import { DataTable } from "../../components/tables/DataTable.jsx";
-import { AccountForm, TransferForm } from "../../components/forms/AccountForms.jsx";
 import { fetchAccounts } from "../../features/accounts/accountSlice.js";
 import { useCan, useDataChanged } from "../../hooks/useApp.js";
 import { label } from "../../utils/format.js";
+import { dialog } from "../../app/page.jsx";
+
+const AccountForm = dialog(() => import("../../components/forms/AccountForms.jsx"), "AccountForm");
+const TransferForm = dialog(() => import("../../components/forms/AccountForms.jsx"), "TransferForm");
 
 export const AccountsPage = () => {
   const dispatch = useDispatch();

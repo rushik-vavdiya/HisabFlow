@@ -5,15 +5,17 @@ import { Download, Minus, Plus, Repeat, SlidersHorizontal, Upload, X } from "luc
 
 import { Button, Card, PageHeader, StatCard } from "../../components/common/ui.jsx";
 import { SearchInput, Select, inputClass } from "../../components/forms/Field.jsx";
-import { TransactionForm } from "../../components/forms/TransactionForm.jsx";
 import { Pagination } from "../../components/tables/DataTable.jsx";
 import { TransactionTable } from "../../components/tables/TransactionTable.jsx";
-import { TransactionDetails } from "./TransactionDetails.jsx";
-import { ImportModal } from "./ImportModal.jsx";
 import { fetchTransactions, transactionApi } from "../../features/transactions/transactionSlice.js";
 import { runAction, useCan, useDataChanged, useDebounced, useFeature, useLookups } from "../../hooks/useApp.js";
 import { PAYMENT_METHODS, TRANSACTION_TYPES } from "../../utils/constants.js";
 import { toPaise } from "../../utils/format.js";
+import { dialog } from "../../app/page.jsx";
+
+const TransactionForm = dialog(() => import("../../components/forms/TransactionForm.jsx"), "TransactionForm");
+const TransactionDetails = dialog(() => import("./TransactionDetails.jsx"), "TransactionDetails");
+const ImportModal = dialog(() => import("./ImportModal.jsx"), "ImportModal");
 
 const TITLES = { income: "Income", expense: "Expenses" };
 const SUBTITLES = { income: "Money coming into this workspace", expense: "Where your money is going" };
@@ -36,7 +38,8 @@ export const TransactionsPage = ({ kind }) => {
   const [adding, setAdding] = useState(null);
   const [importing, setImporting] = useState(false);
   const selected = params.get("id");
-  const setSelected = (id) => setParams(id ? { id } : {}, { replace: true });
+  const setSelected = useCallback((id) => setParams(id ? { id } : {}, { replace: true }), [setParams]);
+  const openTransaction = useCallback((t) => setSelected(t.id), [setSelected]);
 
   const debouncedSearch = useDebounced(search);
   const debouncedAmounts = useDebounced(amounts, 400);
@@ -49,11 +52,11 @@ export const TransactionsPage = ({ kind }) => {
   };
   const queryKey = JSON.stringify(query);
 
-  const load = useCallback(() => {
-    dispatch(fetchTransactions(JSON.parse(queryKey)));
-    transactionApi.tags().then(setTags).catch(() => {});
-  }, [dispatch, queryKey]);
-  useEffect(() => { load(); }, [load]);
+  const loadList = useCallback(() => { dispatch(fetchTransactions(JSON.parse(queryKey))); }, [dispatch, queryKey]);
+  const loadTags = useCallback(() => { transactionApi.tags().then(setTags).catch(() => {}); }, []);
+  const load = useCallback(() => { loadList(); loadTags(); }, [loadList, loadTags]);
+  useEffect(() => { loadList(); }, [loadList]);
+  useEffect(() => { loadTags(); }, [loadTags]);
   useDataChanged(load);
 
   const set = (key) => (e) => setFilters({ ...filters, [key]: e.target.value, page: 1 });
@@ -110,7 +113,7 @@ export const TransactionsPage = ({ kind }) => {
             </label>
           </div>
         )}
-        <TransactionTable rows={list.items} onSelect={(t) => setSelected(t.id)} />
+        <TransactionTable rows={list.items} onSelect={openTransaction} />
         <Pagination {...list} onChange={(page) => setFilters({ ...filters, page })} />
       </Card>
 

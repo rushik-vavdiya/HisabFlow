@@ -5,7 +5,7 @@ import { ArrowUpRight, CreditCard, Headset, Receipt } from "lucide-react";
 import { Bento, Container, PageIntro, Reveal } from "./SiteLayout.jsx";
 import { AppForm } from "../../components/forms/FormFields.jsx";
 import { Button } from "../../components/common/ui.jsx";
-import { publicApi } from "../../features/subscriptions/subscriptionSlice.js";
+import { publicApi } from "../../services/publicApi.js";
 import { emailField } from "../auth/fields.js";
 
 const CHANNELS = [

@@ -5,11 +5,16 @@ import { confirmAction } from "../../components/common/Modal.jsx";
 import { AreaSeries, COLORS } from "../../components/charts/Charts.jsx";
 import { LoanPaymentTable, ScheduleTable } from "../../components/tables/ScheduleTable.jsx";
 import { AttachmentLink } from "../../components/forms/FileUpload.jsx";
-import { EmiPaymentModal } from "../emi/EmiPaymentModal.jsx";
-import { CloseLoanModal, EditLoanForm, PrepayForm, RecalculateForm } from "./LoanActions.jsx";
 import { loanApi } from "../../features/loans/loanSlice.js";
-import { runAction, useCan, useLoader } from "../../hooks/useApp.js";
+import { runAction, useCan, useLoader, useDataChanged } from "../../hooks/useApp.js";
 import { formatDate, formatShortDate, label, toInputDate } from "../../utils/format.js";
+import { dialog } from "../../app/page.jsx";
+
+const EmiPaymentModal = dialog(() => import("../emi/EmiPaymentModal.jsx"), "EmiPaymentModal");
+const CloseLoanModal = dialog(() => import("./LoanActions.jsx"), "CloseLoanModal");
+const EditLoanForm = dialog(() => import("./LoanActions.jsx"), "EditLoanForm");
+const PrepayForm = dialog(() => import("./LoanActions.jsx"), "PrepayForm");
+const RecalculateForm = dialog(() => import("./LoanActions.jsx"), "RecalculateForm");
 
 const ACTIONS = { edit: EditLoanForm, recalculate: RecalculateForm, prepay: PrepayForm, close: CloseLoanModal };
 
@@ -20,6 +25,7 @@ export const LoanDetailPage = () => {
   const [emiId, setEmiId] = useState(null);
   const { data, error, reload } = useLoader(async () => {
     const [loan, schedule, history] = await Promise.all([loanApi.get(id), loanApi.schedule(id), loanApi.history(id)]);
+  useDataChanged(reload);
     return { loan, schedule, history };
   }, [id]);
 

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
 import { Plus } from "lucide-react";
@@ -7,7 +7,7 @@ import { Badge, Button, Card, Money, PageHeader, Progress, StatCard, Tabs } from
 import { DataTable } from "../../components/tables/DataTable.jsx";
 import { SearchInput } from "../../components/forms/Field.jsx";
 import { fetchLoanOverview, fetchLoans } from "../../features/loans/loanSlice.js";
-import { useCan } from "../../hooks/useApp.js";
+import { useCan, useDataChanged } from "../../hooks/useApp.js";
 import { formatDate, formatMoney } from "../../utils/format.js";
 
 const FILTERS = [
@@ -24,13 +24,15 @@ export const LoansPage = () => {
   const [search, setSearch] = useState("");
   const [side, setSide] = useState("borrowed");
 
-  useEffect(() => { dispatch(fetchLoanOverview()); }, [dispatch]);
-  useEffect(() => {
+  const load = useCallback(() => {
+    dispatch(fetchLoanOverview());
     const params = { search };
     if (["borrowed", "lent"].includes(filter)) params.type = filter;
     else if (filter !== "all") params.status = filter;
     dispatch(fetchLoans(params));
   }, [dispatch, filter, search]);
+  useEffect(() => { load(); }, [load]);
+  useDataChanged(load);
 
   const summary = overview?.[side];
   const lent = side === "lent";

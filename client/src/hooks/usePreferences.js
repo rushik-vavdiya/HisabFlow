@@ -24,10 +24,12 @@ export const setPreference = (key, value) => {
   listeners.forEach((listener) => listener());
 };
 
-export const usePreferences = () =>
-  useSyncExternalStore((listener) => {
-    listeners.add(listener);
-    return () => listeners.delete(listener);
-  }, () => state);
+const subscribe = (listener) => {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+};
+const getState = () => state;
+
+export const usePreferences = () => useSyncExternalStore(subscribe, getState);
 
 export const toggleTheme = () => setPreference("theme", document.documentElement.classList.contains("dark") ? "light" : "dark");

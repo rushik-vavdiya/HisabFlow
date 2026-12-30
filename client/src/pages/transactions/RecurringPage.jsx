@@ -1,16 +1,18 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Play, Plus, Repeat } from "lucide-react";
 
 import { Badge, Button, Card, Money, PageHeader, StatCard } from "../../components/common/ui.jsx";
 import { confirmAction } from "../../components/common/Modal.jsx";
 import { DataTable } from "../../components/tables/DataTable.jsx";
-import { FormModal } from "../../components/forms/FormFields.jsx";
 import { fetchRecurring, transactionApi } from "../../features/transactions/transactionSlice.js";
 import { fetchLoans } from "../../features/loans/loanSlice.js";
-import { runAction, useCan, useLookups } from "../../hooks/useApp.js";
+import { runAction, useCan, useLookups, useDataChanged } from "../../hooks/useApp.js";
 import { BILL_TYPES, PAYMENT_METHODS, RECURRENCE } from "../../utils/constants.js";
 import { formatDate, label, todayInput, toRupees } from "../../utils/format.js";
+import { dialog } from "../../app/page.jsx";
+
+const FormModal = dialog(() => import("../../components/forms/FormFields.jsx"), "FormModal");
 
 export const RecurringPage = () => {
   const dispatch = useDispatch();
@@ -19,7 +21,8 @@ export const RecurringPage = () => {
   const rules = useSelector((state) => state.transactions.recurring);
   const loans = useSelector((state) => state.loans.list);
   const [creating, setCreating] = useState(false);
-  const load = () => dispatch(fetchRecurring());
+  const load = useCallback(() => dispatch(fetchRecurring()), [dispatch]);
+  useDataChanged(load);
 
   useEffect(() => {
     dispatch(fetchRecurring());

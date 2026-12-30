@@ -9,7 +9,7 @@ import { Field, Select, inputClass } from "./Field.jsx";
 import { FileUpload } from "./FileUpload.jsx";
 import { Button } from "../common/ui.jsx";
 import { Modal } from "../common/Modal.jsx";
-import { toPaise } from "../../utils/format.js";
+import { toPaise } from "../../utils/money.js";
 import { getErrorMessage } from "../../services/api.js";
 
 const MONEY = /^\d+(\.\d{0,2})?$/;
@@ -77,7 +77,7 @@ const PasswordInput = (props) => {
   );
 };
 
-// Renders a list of field definitions
+// Renders a list of field definitions. A label may depend on the other values.
 export const FormFields = ({ form, fields }) => {
   const values = form.watch();
   const { errors } = form.formState;
@@ -99,7 +99,7 @@ export const FormFields = ({ form, fields }) => {
         }
         const options = typeof field.options === "function" ? field.options(values) : field.options;
         return (
-          <Field key={field.name} label={field.label} error={error} hint={field.hint} className={span}>
+          <Field key={field.name} label={typeof field.label === "function" ? field.label(values) : field.label} error={error} hint={field.hint} className={span}>
             {field.type === "select" ? (
               <Select options={options} placeholder={field.placeholder ?? (field.required === false ? "None" : "Select")} {...register} />
             ) : field.type === "textarea" ? (

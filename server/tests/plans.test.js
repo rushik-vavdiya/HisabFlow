@@ -22,6 +22,23 @@ test("public plans and contact form", async () => {
   await request(app).post("/api/v1/public/contact").send({ name: "Asha", email: "asha@example.com", topic: "sales", message: "I would like to know more." }).expect(201);
 });
 
+test("only the public plans may be cached, and admin edits show at once", async () => {
+  const plans = await request(app).get("/api/v1/public/plans").expect(200);
+  assert.match(plans.headers["cache-control"], /public.*s-maxage=\d+.*stale-while-revalidate=\d+/);
+  assert.equal(plans.headers["set-cookie"], undefined);
+  for (const url of ["/accounts", "/reports/dashboard", "/transactions", "/subscriptions"]) {
+    assert.equal((await api.get(url).expect(200)).headers["cache-control"], "private, no-cache");
+  }
+
+  const { updatePlan } = await import("../services/adminService.js");
+  const pro = plans.body.data.plans.find((p) => p.code === "pro");
+  const descriptionNow = async () => (await request(app).get("/api/v1/public/plans")).body.data.plans.find((p) => p.code === "pro").description;
+  await updatePlan(pro.id, { description: "Changed by an admin" });
+  assert.equal(await descriptionNow(), "Changed by an admin");
+  await updatePlan(pro.id, { description: pro.description });
+  assert.equal(await descriptionNow(), pro.description);
+});
+
 test("plan features and yearly billing", async () => {
   const blocked = await api.get("/insights").expect(402);
   assert.equal(blocked.body.code, "PLAN_FEATURE");

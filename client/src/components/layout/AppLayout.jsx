@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { ArrowLeftRight, Check, ChevronDown, ChevronsUpDown, Eye, EyeOff, Lock, House, Landmark, LogOut, Menu, Moon, PanelLeftClose, PanelLeftOpen, Plus, Receipt, Search, Settings, Sun, TrendingDown, TrendingUp, X } from "lucide-react";
@@ -10,17 +10,19 @@ import { logout } from "../../features/auth/authSlice.js";
 import { fetchAccounts } from "../../features/accounts/accountSlice.js";
 import { fetchWorkspaces, selectCurrentWorkspace, selectWorkspace, workspaceApi } from "../../features/workspace/workspaceSlice.js";
 import { setWorkspaceId } from "../../services/api.js";
+import { fetchNotifications } from "../../features/notifications/notificationSlice.js";
 import { fetchSubscription } from "../../features/subscriptions/subscriptionSlice.js";
-import { notifyDataChanged, useCan, useDismiss, useFeature } from "../../hooks/useApp.js";
+import { useCan, useDataChanged, useDismiss, useFeature } from "../../hooks/useApp.js";
 import { setPreference, toggleTheme, usePreferences } from "../../hooks/usePreferences.js";
 import { Avatar, Button, IconButton, PageSkeleton } from "../common/ui.jsx";
 import { label } from "../../utils/format.js";
+import { dialog } from "../../app/page.jsx";
 
-const CommandPalette = lazy(() => import("./CommandPalette.jsx").then((module) => ({ default: module.CommandPalette })));
-const FormModal = lazy(() => import("../forms/FormFields.jsx").then((module) => ({ default: module.FormModal })));
-const TransactionForm = lazy(() => import("../forms/TransactionForm.jsx").then((module) => ({ default: module.TransactionForm })));
-const TransferForm = lazy(() => import("../forms/AccountForms.jsx").then((module) => ({ default: module.TransferForm })));
-const BillForm = lazy(() => import("../../pages/bills/BillForms.jsx").then((module) => ({ default: module.BillForm })));
+const CommandPalette = dialog(() => import("./CommandPalette.jsx"), "CommandPalette");
+const FormModal = dialog(() => import("../forms/FormFields.jsx"), "FormModal");
+const TransactionForm = dialog(() => import("../forms/TransactionForm.jsx"), "TransactionForm");
+const TransferForm = dialog(() => import("../forms/AccountForms.jsx"), "TransferForm");
+const BillForm = dialog(() => import("../../pages/bills/BillForms.jsx"), "BillForm");
 
 export { Logo, LogoMark } from "./Logo.jsx";
 
@@ -91,6 +93,13 @@ export const AppLayout = () => {
   const subscription = useSelector((state) => state.subscriptions.overview);
   const workspaceId = current?.id;
   useEffect(() => { if (workspaceId) dispatch(fetchSubscription()); }, [dispatch, workspaceId]);
+  // Balances, plan usage and alerts shown around every page
+  useDataChanged(useCallback(() => {
+    if (!workspaceId) return;
+    dispatch(fetchAccounts());
+    dispatch(fetchSubscription());
+    dispatch(fetchNotifications());
+  }, [dispatch, workspaceId]));
 
   const permissions = current?.permissions;
   const groups = useMemo(() => {
@@ -121,13 +130,6 @@ export const AppLayout = () => {
   const activePage = pages.find((p) => location.pathname === p.to || location.pathname.startsWith(`${p.to}/`));
   useEffect(() => { document.title = activePage ? `${activePage.label} · HisabFlow` : "HisabFlow"; }, [activePage]);
   useEffect(() => { window.scrollTo(0, 0); }, [location.pathname]);
-  useEffect(() => {
-    import("./CommandPalette.jsx");
-    import("../forms/FormFields.jsx");
-    import("../forms/TransactionForm.jsx");
-    import("../forms/AccountForms.jsx");
-    import("../../pages/bills/BillForms.jsx");
-  }, []);
 
   const switchTo = (id) => {
     setWorkspaceId(id);
@@ -135,7 +137,6 @@ export const AppLayout = () => {
     navigate("/dashboard");
   };
   const closeQuick = () => setQuick(null);
-  const quickSaved = () => { dispatch(fetchAccounts()); notifyDataChanged(); };
   const rail = collapsed && !menuOpen;
 
   const renderLink = ({ to, label: text, icon: Icon, feature }) => (
@@ -250,12 +251,12 @@ export const AppLayout = () => {
         <button type="button" onClick={() => setMenuOpen(true)} className="flex flex-col items-center gap-0.5 text-[11px] font-semibold text-stone-500"><Menu className="size-5" /> Menu</button>
       </nav>
 
-      {searching && <Suspense fallback={null}><CommandPalette open={searching} onClose={() => setSearching(false)} pages={pages} actions={actions} /></Suspense>}
-      {(quick === "income" || quick === "expense") && <Suspense fallback={null}><TransactionForm open type={quick} onClose={closeQuick} onSaved={quickSaved} /></Suspense>}
-      {quick === "transfer" && <Suspense fallback={null}><TransferForm onClose={closeQuick} onSaved={quickSaved} /></Suspense>}
-      {quick === "bill" && <Suspense fallback={null}><BillForm onClose={closeQuick} onSaved={quickSaved} /></Suspense>}
+      {searching && <CommandPalette open={searching} onClose={() => setSearching(false)} pages={pages} actions={actions} />}
+      {(quick === "income" || quick === "expense") && <TransactionForm open type={quick} onClose={closeQuick} onSaved={closeQuick} />}
+      {quick === "transfer" && <TransferForm onClose={closeQuick} onSaved={closeQuick} />}
+      {quick === "bill" && <BillForm onClose={closeQuick} onSaved={closeQuick} />}
 
-      {creating && <Suspense fallback={null}><FormModal open={creating} title="New workspace" onClose={() => setCreating(false)} success="Workspace created"
+      {creating && <FormModal open={creating} title="New workspace" onClose={() => setCreating(false)} success="Workspace created"
         fields={[
           { name: "name", label: "Workspace name", full: true },
           { name: "type", label: "Type", type: "select", default: "personal", options: [{ value: "personal", label: "Personal" }, { value: "business", label: "Business" }], full: true },
@@ -265,7 +266,7 @@ export const AppLayout = () => {
           setWorkspaceId(workspace.id);
           await dispatch(fetchWorkspaces());
           switchTo(workspace.id);
-        }} /></Suspense>}
+        }} />}
     </div>
   );
 };

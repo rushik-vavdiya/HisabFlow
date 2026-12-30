@@ -3,16 +3,19 @@ import { useParams } from "react-router-dom";
 import { Card, EmptyState, PageHeader, Spinner } from "../../components/common/ui.jsx";
 import { Select } from "../../components/forms/Field.jsx";
 import { ScheduleTable } from "../../components/tables/ScheduleTable.jsx";
-import { EmiPaymentModal } from "../emi/EmiPaymentModal.jsx";
 import { loanApi } from "../../features/loans/loanSlice.js";
-import { useLoader } from "../../hooks/useApp.js";
+import { useLoader, useDataChanged } from "../../hooks/useApp.js";
 import { formatDate, formatMoney } from "../../utils/format.js";
+import { dialog } from "../../app/page.jsx";
+
+const EmiPaymentModal = dialog(() => import("../emi/EmiPaymentModal.jsx"), "EmiPaymentModal");
 
 export const LoanSchedulePage = () => {
   const { id } = useParams();
   const [version, setVersion] = useState("");
   const [emiId, setEmiId] = useState(null);
   const { data, error, reload } = useLoader(() => loanApi.schedule(id, version), [id, version]);
+  useDataChanged(reload);
   if (error) return <EmptyState title={error} />;
   if (!data) return <Spinner />;
 

@@ -145,17 +145,14 @@ export const SiteLayout = () => {
   }, [pathname]);
 
   useEffect(() => {
-    let frame = 0;
+    let last = false;
     const onScroll = () => {
-      if (frame) return;
-      frame = requestAnimationFrame(() => {
-        frame = 0;
-        setScrolled(window.scrollY > 24);
-      });
+      const next = window.scrollY > 24;
+      if (next !== last) setScrolled(last = next);
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => { window.removeEventListener("scroll", onScroll); cancelAnimationFrame(frame); };
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   const navLink = ({ isActive }) => `wipe pb-0.5 text-[14px] transition-colors ${isActive ? "text-stone-900" : "text-stone-500 hover:text-stone-900"}`;
