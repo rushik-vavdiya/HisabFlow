@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router-dom";
-import { ArrowLeftRight, Plus, Receipt, TrendingDown, TrendingUp } from "lucide-react";
+import { ArrowLeftRight, Handshake, Plus, Receipt, TrendingDown, TrendingUp } from "lucide-react";
 import { fetchAccounts } from "../../features/accounts/accountSlice.js";
 import { AnimatedMoney, Button, Card, EmptyState, Money, PageHeader, PageSkeleton, Progress, Trend } from "../../components/common/ui.jsx";
 import { DateRangeFilter, isValidRange } from "../../components/common/DateRangeFilter.jsx";
@@ -15,6 +15,7 @@ import { dialog } from "../../app/page.jsx";
 const TransactionForm = dialog(() => import("../../components/forms/TransactionForm.jsx"), "TransactionForm");
 const TransferForm = dialog(() => import("../../components/forms/AccountForms.jsx"), "TransferForm");
 const BillForm = dialog(() => import("../bills/BillForms.jsx"), "BillForm");
+const LendingEntryForm = dialog(() => import("../lending/LendingForms.jsx"), "LendingEntryForm");
 const TransactionDetails = dialog(() => import("../transactions/TransactionDetails.jsx"), "TransactionDetails");
 
 const MONTHLY_SERIES = [{ key: "income", name: "Income", color: COLORS.income }, { key: "expense", name: "Expenses", color: COLORS.expense }];
@@ -45,6 +46,7 @@ const ACTIONS = [
   ["expense", "Add expense", TrendingDown],
   ["transfer", "Transfer", ArrowLeftRight],
   ["bill", "New bill", Receipt],
+  ["lending", "Lend or borrow", Handshake],
 ];
 
 const QuickActions = ({ onPick }) => (
@@ -125,6 +127,7 @@ export const DashboardPage = () => {
   const closeQuick = () => setQuick(null);
   const due = [
     ...summary.overdue.map((o) => ({ ...o, overdue: true })),
+    ...(summary.upcomingLending || []),
     ...summary.upcomingBills.map((b) => ({ id: b.id, name: b.name, kind: "Bill", dueDate: b.dueDate, amount: b.remainingAmount, link: `/bills/${b.id}` })),
     ...summary.upcomingEmis.map((e) => ({ id: e.id, name: `${e.loan?.name} #${e.number}`, kind: e.loan?.type === "lent" ? "Collect EMI" : "Pay EMI", dueDate: e.dueDate, amount: e.remainingAmount, link: "/emi" })),
   ].filter((item, i, all) => all.findIndex((x) => x.id === item.id) === i)
@@ -163,7 +166,7 @@ export const DashboardPage = () => {
       </div>
 
       <div className="mb-5 grid gap-5 lg:grid-cols-[1fr_1.6fr]">
-        <Card title="Coming up" subtitle="Bills and EMIs" action={<ViewAll to="/calendar" />}>
+        <Card title="Coming up" subtitle="Bills, EMIs and lending" action={<ViewAll to="/calendar" />}>
           <Timeline items={due} />
         </Card>
         <Card title="Recent transactions" action={<ViewAll to="/transactions" />}>
@@ -182,12 +185,14 @@ export const DashboardPage = () => {
             <Row name="Wallets" value={balances.wallet} to="/accounts" />
             <Row name="Lent out" value={balances.lentLoans} to="/loans" />
             <Row name="Receivables" value={balances.receivables} to="/invoices" />
+            <Row name="People owe you" value={balances.peopleOwe} to="/lending" />
             <Row name="Total assets" value={balances.totalAssets} strong />
           </div>
           <div className="mt-2 border-t border-stone-200 pt-2">
             <Row name="Borrowed loans" value={balances.borrowedLoans} to="/loans" />
             <Row name="Credit cards" value={balances.creditCardDebt} to="/credit-cards" />
             <Row name="Unpaid bills" value={balances.unpaidBills} to="/bills" />
+            <Row name="You owe people" value={balances.owedToPeople} to="/lending" />
             <Row name="Total liabilities" value={balances.totalLiabilities} tone="expense" strong />
           </div>
         </Card>
@@ -235,6 +240,7 @@ export const DashboardPage = () => {
       {(quick === "income" || quick === "expense") && <TransactionForm open type={quick} onClose={closeQuick} onSaved={load} />}
       {quick === "transfer" && <TransferForm onClose={closeQuick} onSaved={load} />}
       {quick === "bill" && <BillForm onClose={closeQuick} onSaved={load} />}
+      {quick === "lending" && <LendingEntryForm onClose={closeQuick} onSaved={load} />}
     </>
   );
 };

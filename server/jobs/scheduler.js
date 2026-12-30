@@ -6,6 +6,8 @@ import { Bill } from "../models/Bill.js";
 import { Account } from "../models/Account.js";
 import { Installment } from "../models/Loan.js";
 import { Invoice } from "../models/Planning.js";
+import { Party } from "../models/Lending.js";
+import { remindParty } from "../services/lendingService.js";
 import { addDays, dayKey, today } from "../utils/dates.js";
 import { formatMoney } from "../utils/money.js";
 import { runDueRecurring } from "../services/recurringService.js";
@@ -14,7 +16,7 @@ import { notify } from "../services/notificationService.js";
 import { billingCycle } from "../services/creditCardService.js";
 import { processRenewals } from "../services/subscriptionService.js";
 
-// Sends reminders for upcoming and overdue bills, EMIs and card dues
+// Sends reminders for upcoming and overdue bills, EMIs, card dues and money lent or borrowed
 export const sendReminders = async (filter = {}) => {
   const now = today();
   const workspaces = await Workspace.find({ ...filter, isActive: true });
@@ -54,6 +56,8 @@ export const sendReminders = async (filter = {}) => {
         dedupeKey: `invoice:${invoice._id}:${dayKey(invoice.dueDate)}:${overdue ? "overdue" : "soon"}`,
       });
     }
+    const parties = await Party.find({ workspace: workspace._id, balance: { $ne: 0 }, dueDate: { $lte: horizon } }).select("-entries");
+    for (const party of parties) await remindParty(workspace, party);
     for (const card of cards) {
       const { dueDate } = billingCycle(card.card, now);
       if (dueDate < now || dueDate > horizon) continue;

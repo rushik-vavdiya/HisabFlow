@@ -3,14 +3,14 @@ import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime.js";
-import { Bell, CalendarClock, CreditCard, FileText, PiggyBank, Receipt, Repeat, Target } from "lucide-react";
+import { Bell, CalendarClock, CreditCard, FileText, Handshake, PiggyBank, Receipt, Repeat, Target } from "lucide-react";
 
 import { fetchNotifications, notificationApi } from "../../features/notifications/notificationSlice.js";
 import { runAction, useDismiss } from "../../hooks/useApp.js";
 import { IconButton, IconTile } from "../common/ui.jsx";
 
 dayjs.extend(relativeTime);
-const ICONS = { bill: Receipt, emi: CalendarClock, budget: PiggyBank, card: CreditCard, recurring: Repeat, goal: Target, invoice: FileText };
+const ICONS = { bill: Receipt, emi: CalendarClock, budget: PiggyBank, card: CreditCard, recurring: Repeat, goal: Target, invoice: FileText, lending: Handshake };
 
 export const NotificationBell = () => {
   const dispatch = useDispatch();

@@ -29,6 +29,7 @@ const SECTIONS = {
   loans: (r) => [
     ["Loan liabilities", r.loanLiabilities, loanColumns],
     ["Loan receivables", r.loanReceivables, loanColumns],
+    ["Lend and borrow", r.lending || [], [text("name", "Person"), text("position", "Position"), text("dueDate", "Due", formatDate), money("amount", "Amount")]],
     ["EMI payments", r.emiPayments, [text("date", "Date", formatDate), text("loan", "Loan"), text("kind", "Kind", label), text("account", "Account"), money("amount", "Amount"), money("principal", "Principal"), money("interest", "Interest")]],
   ],
   spending: (r) => [
@@ -70,7 +71,7 @@ export const ReportsPage = () => {
         <StatCard title="Interest paid" value={report.totals.interestPaid} tone="expense" />
         <StatCard title="Interest received" value={report.totals.interestReceived} tone="income" />
       </div>
-      <Tabs value={tab} onChange={setTab} tabs={[{ value: "income", label: "Income & expenses" }, { value: "cash", label: "Cash & accounts" }, { value: "loans", label: "Loans" }, { value: "spending", label: "Spending & bills" }]} />
+      <Tabs value={tab} onChange={setTab} tabs={[{ value: "income", label: "Income & expenses" }, { value: "cash", label: "Cash & accounts" }, { value: "loans", label: "Loans & lending" }, { value: "spending", label: "Spending & bills" }]} />
       {tab === "income" && (
         <Card title="Monthly trend" className="mb-6">
           <BarSeries data={report.monthly} xKey="period" formatX={formatMonth} series={MONTHLY_SERIES} />

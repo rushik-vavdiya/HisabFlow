@@ -19,6 +19,7 @@ const sections = (report) => [
   { title: "Cash flow", columns: [col("period", "Period"), money("inflow", "Inflow"), money("outflow", "Outflow"), money("net", "Net")], rows: report.cashFlow },
   { title: "Loan liabilities", columns: loanColumns, rows: report.loanLiabilities },
   { title: "Loan receivables", columns: loanColumns, rows: report.loanReceivables },
+  { title: "Lend and borrow", columns: [col("name", "Person"), col("position", "Position"), col("dueDate", "Due"), money("amount", "Amount")], rows: report.lending },
   { title: "EMI payments", columns: [col("date", "Date"), col("loan", "Loan"), col("kind", "Kind"), money("amount", "Amount"), money("principal", "Principal"), money("interest", "Interest")], rows: report.emiPayments },
   { title: "Outstanding bills", columns: [col("name", "Bill"), col("dueDate", "Due"), money("amount", "Amount"), money("remaining", "Remaining"), col("status", "Status")], rows: report.outstandingBills },
   { title: "Category spending", columns: [col("category", "Category"), money("total", "Spent")], rows: report.categorySpending },

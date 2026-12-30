@@ -3,6 +3,8 @@ import { Account } from "../models/Account.js";
 import { Loan, Installment, LoanPayment } from "../models/Loan.js";
 import { Bill } from "../models/Bill.js";
 import { Goal, Invoice } from "../models/Planning.js";
+import { Party } from "../models/Lending.js";
+import { lendingTotals, presentParty } from "./lendingService.js";
 import { addDays, addMonths, dayKey, diffDays, monthBounds, monthKey, resolveRange, today } from "../utils/dates.js";
 import { sumPaise } from "../utils/money.js";
 import { summarizeAccounts } from "./accountService.js";
@@ -94,29 +96,33 @@ const paymentMethodBreakdown = async (workspace, from, to) => {
 };
 
 const loadBalances = async (workspace) => {
-  const [accounts, loans, bills, invoices] = await Promise.all([
+  const [accounts, loans, bills, invoices, parties] = await Promise.all([
     Account.find({ workspace, isArchived: false }).sort({ name: 1 }),
     Loan.find({ workspace }).sort({ createdAt: -1 }),
     Bill.find({ workspace, status: { $in: ["unpaid", "partial"] } }).sort({ dueDate: 1 }),
     Invoice.find({ workspace, status: { $in: ["unpaid", "partial"] } }).select("total paidAmount").lean(),
+    Party.find({ workspace, balance: { $ne: 0 } }).select("-entries").sort({ dueDate: 1 }),
   ]);
   const receivables = sumPaise(invoices, (i) => i.total - i.paidAmount);
   const totals = summarizeAccounts(accounts);
+  const { receive: peopleOwe, pay: owedToPeople } = lendingTotals(parties);
   const active = loans.filter((loan) => loan.status === "active");
   const borrowed = sumPaise(active.filter((l) => l.type === "borrowed"), (l) => l.remainingPrincipal);
   const lent = sumPaise(active.filter((l) => l.type === "lent"), (l) => l.remainingPrincipal);
   const unpaidBills = sumPaise(bills.filter((b) => b.type !== "credit_card"), (b) => b.amount - b.paidAmount);
   return {
-    accounts, loans, bills,
+    accounts, loans, bills, parties,
     balances: {
       ...totals,
       borrowedLoans: borrowed,
       lentLoans: lent,
       unpaidBills,
       receivables,
-      totalAssets: totals.liquid + lent + receivables,
-      totalLiabilities: borrowed + totals.creditCardDebt + unpaidBills,
-      netWorth: totals.liquid + lent + receivables - (borrowed + totals.creditCardDebt + unpaidBills),
+      peopleOwe,
+      owedToPeople,
+      totalAssets: totals.liquid + lent + receivables + peopleOwe,
+      totalLiabilities: borrowed + totals.creditCardDebt + unpaidBills + owedToPeople,
+      netWorth: totals.liquid + lent + receivables + peopleOwe - (borrowed + totals.creditCardDebt + unpaidBills + owedToPeople),
     },
   };
 };
@@ -138,7 +144,7 @@ export const getDashboard = async (ctx, query) => {
   // Only the EMI lists depend on overdue marking, and only the cash flow depends on the accounts
   const overdueMarked = refreshOverdue({ workspace });
   const balancesLoaded = loadBalances(workspace);
-  const [{ accounts, loans, bills, balances }, flow, previous, goals, totals, monthly, categories, upcomingEmis, overdueEmis, recent] = await Promise.all([
+  const [{ accounts, loans, bills, parties, balances }, flow, previous, goals, totals, monthly, categories, upcomingEmis, overdueEmis, recent] = await Promise.all([
     balancesLoaded,
     balancesLoaded.then((loaded) => cashFlow(workspace, from, to, loaded.accounts)),
     periodTotals(workspace, previousFrom, addDays(from, -1)),
@@ -152,8 +158,11 @@ export const getDashboard = async (ctx, query) => {
   ]);
 
   const presentedBills = bills.map(presentBill);
+  const dated = parties.filter((p) => p.dueDate).map(presentParty);
+  const lendingDue = (p) => ({ id: p.id, kind: p.balance > 0 ? "Collect" : "Pay back", name: p.name, dueDate: p.dueDate, amount: Math.abs(p.balance), link: `/lending/${p.id}` });
   const overdue = [
     ...overdueEmis.map((emi) => ({ id: String(emi._id), kind: "EMI", name: `${emi.loan?.name} #${emi.number}`, dueDate: emi.dueDate, amount: emi.remainingAmount, link: "/emi?view=overdue" })),
+    ...dated.filter((p) => p.overdue).map(lendingDue),
     ...presentedBills.filter((b) => b.displayStatus === "overdue").map((b) => ({ id: b.id, kind: "Bill", name: b.name, dueDate: b.dueDate, amount: b.remainingAmount, link: `/bills/${b.id}` })),
   ].sort((a, b) => new Date(a.dueDate) - new Date(b.dueDate));
 
@@ -172,6 +181,7 @@ export const getDashboard = async (ctx, query) => {
       accountDistribution: accounts.filter((a) => a.type !== "credit_card" && a.balance > 0).map((a) => ({ name: a.name, balance: a.balance })),
     },
     upcomingEmis,
+    upcomingLending: dated.filter((p) => !p.overdue && new Date(p.dueDate) <= addDays(now, 30)).slice(0, 10).map(lendingDue),
     upcomingBills: presentedBills.filter((b) => b.displayStatus !== "overdue" && new Date(b.dueDate) <= addDays(now, 30)).slice(0, 10),
     overdue,
     recentTransactions: recent,
@@ -188,7 +198,7 @@ export const getReport = async (ctx, query) => {
   const { from, to } = resolveRange(query);
   const yearStart = new Date(Date.UTC(to.getUTCFullYear(), 0, 1));
   const balancesLoaded = loadBalances(workspace);
-  const [{ accounts, loans, bills, balances }, totals, monthly, yearly, flow, categories, paymentMethods, emiPayments, yearToDate] = await Promise.all([
+  const [{ accounts, loans, bills, parties, balances }, totals, monthly, yearly, flow, categories, paymentMethods, emiPayments, yearToDate] = await Promise.all([
     balancesLoaded,
     periodTotals(workspace, from, to),
     monthlySeries(workspace, from, to),
@@ -215,6 +225,7 @@ export const getReport = async (ctx, query) => {
       date: dayKey(p.date), loan: p.loan?.name, type: p.loan?.type, kind: p.kind, account: p.account?.name,
       amount: p.amount, principal: p.principal, interest: p.interest, lateFee: p.lateFee,
     })),
+    lending: parties.map((p) => ({ name: p.name, position: p.balance > 0 ? "To collect" : "To pay", dueDate: p.dueDate ? dayKey(p.dueDate) : "", amount: Math.abs(p.balance) })),
     outstandingBills: bills.map((b) => ({ name: b.name, type: b.type, dueDate: dayKey(b.dueDate), amount: b.amount, remaining: b.amount - b.paidAmount, status: presentBill(b).displayStatus })),
     categorySpending: categories,
     paymentMethods,

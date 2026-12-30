@@ -3,8 +3,12 @@ import utc from "dayjs/plugin/utc.js";
 
 dayjs.extend(utc);
 
+import { label } from "./money.js";
+
 export { formatCompact, formatMoney, label, toPaise, toRupees } from "./money.js";
 
+// Entries made in Lend & borrow are named for what happened, not for how the ledger files them
+export const typeLabel = (t) => (t.party ? (t.direction === "out" ? "Money given" : "Money received") : label(t.type));
 export const formatDate = (value) => (value ? dayjs.utc(value).format("DD MMM YYYY") : "—");
 export const toInputDate = (value) => (value ? dayjs.utc(value).format("YYYY-MM-DD") : "");
 export const todayInput = () => dayjs().format("YYYY-MM-DD");

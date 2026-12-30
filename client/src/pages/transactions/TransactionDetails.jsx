@@ -10,7 +10,7 @@ import { TransactionForm } from "../../components/forms/TransactionForm.jsx";
 import { toneFor } from "../../components/tables/TransactionTable.jsx";
 import { transactionApi } from "../../features/transactions/transactionSlice.js";
 import { useCan, useLoader, useLookups } from "../../hooks/useApp.js";
-import { formatDate, label } from "../../utils/format.js";
+import { formatDate, label, typeLabel } from "../../utils/format.js";
 
 export const TransactionDetails = ({ id, onClose, onChanged }) => {
   const can = useCan();
@@ -38,7 +38,7 @@ export const TransactionDetails = ({ id, onClose, onChanged }) => {
       ) : (
         <div className="space-y-5">
           <div className="border-b border-stone-200 pb-4">
-            <Badge status={t.isReversal ? "cancelled" : t.type}>{t.isReversal ? "Reversal" : label(t.type)}</Badge>
+            <Badge status={t.isReversal ? "cancelled" : t.type}>{t.isReversal ? "Reversal" : typeLabel(t)}</Badge>
             <Money value={t.amount} tone={toneFor(t)} className="mt-1 block text-3xl font-semibold tracking-tight" />
             {t.description && <p className="mt-1 text-sm text-stone-500">{t.description}</p>}
           </div>

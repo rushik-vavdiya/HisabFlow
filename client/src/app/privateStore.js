@@ -11,6 +11,7 @@ import budgets from "../features/budgets/budgetSlice.js";
 import notifications from "../features/notifications/notificationSlice.js";
 import subscriptions from "../features/subscriptions/subscriptionSlice.js";
 import planning from "../features/planning/planningSlice.js";
+import lending from "../features/lending/lendingSlice.js";
 
 // State that only logged-in pages use, added when their code loads
-injectReducers({ users, workspace, dashboard, transactions, accounts, bills, loans, emi, budgets, notifications, subscriptions, planning });
+injectReducers({ users, workspace, dashboard, transactions, accounts, bills, loans, emi, budgets, notifications, subscriptions, planning, lending });

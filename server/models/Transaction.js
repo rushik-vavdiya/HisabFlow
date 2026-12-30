@@ -28,6 +28,7 @@ const transactionSchema = new mongoose.Schema(
     invoice: { type: ObjectId, ref: "Invoice" },
     goal: { type: ObjectId, ref: "Goal" },
     recurring: { type: ObjectId, ref: "Recurring" },
+    party: { type: ObjectId, ref: "Party" },
     occurrenceId: String,
     groupId: String,
     isReversal: { type: Boolean, default: false },

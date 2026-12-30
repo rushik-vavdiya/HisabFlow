@@ -4,6 +4,7 @@ import { Loan, Installment } from "../models/Loan.js";
 import { Bill } from "../models/Bill.js";
 import { Recurring } from "../models/Recurring.js";
 import { Goal, Contact, Invoice } from "../models/Planning.js";
+import { Party } from "../models/Lending.js";
 import { addDays, addMonths, dayKey, diffDays, monthBounds, monthKey, occurrenceDate, today } from "../utils/dates.js";
 import { formatMoney, sumPaise } from "../utils/money.js";
 import { searchRegex } from "../utils/query.js";
@@ -21,12 +22,13 @@ const pct = (part, whole) => (whole > 0 ? Math.round((part / whole) * 100) : 0);
 const collectEvents = async (workspace, from, to, { includeSettled = false } = {}) => {
   const open = includeSettled ? ["unpaid", "partial", "paid"] : ["unpaid", "partial"];
   const emiStatuses = includeSettled ? [...OPEN_STATUSES, "paid"] : OPEN_STATUSES;
-  const [bills, emis, invoices, rules, cards] = await Promise.all([
+  const [bills, emis, invoices, rules, cards, parties] = await Promise.all([
     Bill.find({ workspace, status: { $in: open }, dueDate: { $gte: from, $lte: to } }).lean(),
     Installment.find({ workspace, isCurrent: true, status: { $in: emiStatuses }, dueDate: { $gte: from, $lte: to } }).populate("loan", "name type status").lean(),
     Invoice.find({ workspace, status: { $in: open }, dueDate: { $gte: from, $lte: to } }).populate("contact", "name").lean(),
     Recurring.find({ workspace, isActive: true, kind: { $ne: "emi" }, nextRunDate: { $lte: to } }).populate("account", "type").lean(),
     Account.find({ workspace, type: "credit_card", isArchived: false, balance: { $lt: 0 } }).lean(),
+    Party.find({ workspace, balance: { $ne: 0 }, dueDate: { $gte: from, $lte: to } }).select("-entries").lean(),
   ]);
 
   const events = [];
@@ -43,6 +45,10 @@ const collectEvents = async (workspace, from, to, { includeSettled = false } = {
   for (const i of invoices) {
     push({ id: `invoice-${i._id}`, kind: "invoice", name: `${i.number} · ${i.contact?.name || ""}`, date: i.dueDate, direction: "in",
       settled: i.status === "paid", amount: i.status === "paid" ? i.total : i.total - i.paidAmount, link: `/invoices/${i._id}` });
+  }
+  for (const p of parties) {
+    push({ id: `lending-${p._id}`, kind: "lending", name: p.name, date: p.dueDate, direction: p.balance > 0 ? "in" : "out",
+      settled: false, amount: Math.abs(p.balance), link: `/lending/${p._id}` });
   }
   for (const rule of rules) {
     for (let index = rule.occurrences, guard = 0; guard < 2000; index += 1, guard += 1) {
@@ -216,7 +222,7 @@ export const getInsights = async (ctx, { days = 60 } = {}) => {
 export const globalSearch = async (ctx, q) => {
   const workspace = ctx.workspaceId;
   const regex = searchRegex(q);
-  const [accounts, transactions, bills, loans, invoices, contacts, goals] = await Promise.all([
+  const [accounts, transactions, bills, loans, invoices, contacts, goals, parties] = await Promise.all([
     Account.find({ workspace, isArchived: false, $or: [{ name: regex }, { institution: regex }] }).limit(5).lean(),
     Transaction.find({ workspace, isReversal: false, reversedBy: { $exists: false }, $or: [{ description: regex }, { category: regex }, { source: regex }, { tags: regex }, { referenceNumber: regex }] }).sort({ date: -1 }).limit(6).lean(),
     Bill.find({ workspace, $or: [{ name: regex }, { vendor: regex }] }).limit(5).lean(),
@@ -224,6 +230,7 @@ export const globalSearch = async (ctx, q) => {
     Invoice.find({ workspace, number: regex }).limit(5).lean(),
     Contact.find({ workspace, $or: [{ name: regex }, { email: regex }] }).limit(5).lean(),
     Goal.find({ workspace, name: regex }).limit(5).lean(),
+    Party.find({ workspace, $or: [{ name: regex }, { phone: regex }] }).select("-entries").limit(5).lean(),
   ]);
   return [
     ...accounts.map((a) => ({ group: "Accounts", id: String(a._id), title: a.name, subtitle: a.institution || a.type, amount: a.balance, link: `/accounts/${a._id}` })),
@@ -231,6 +238,7 @@ export const globalSearch = async (ctx, q) => {
     ...bills.map((b) => ({ group: "Bills", id: String(b._id), title: b.name, subtitle: dayKey(b.dueDate), amount: b.amount, link: `/bills/${b._id}` })),
     ...loans.map((l) => ({ group: "Loans", id: String(l._id), title: l.name, subtitle: l.partyName, amount: l.remainingPrincipal, link: `/loans/${l._id}` })),
     ...invoices.map((i) => ({ group: "Invoices", id: String(i._id), title: i.number, subtitle: dayKey(i.dueDate), amount: i.total, link: `/invoices/${i._id}` })),
+    ...parties.map((p) => ({ group: "Lend & borrow", id: String(p._id), title: p.name, subtitle: p.balance > 0 ? "Owes you" : p.balance < 0 ? "You owe" : "Settled", amount: Math.abs(p.balance), link: `/lending/${p._id}` })),
     ...contacts.map((c) => ({ group: "Contacts", id: String(c._id), title: c.name, subtitle: c.kind, link: `/contacts?id=${c._id}` })),
     ...goals.map((g) => ({ group: "Goals", id: String(g._id), title: g.name, subtitle: "Savings goal", amount: g.savedAmount, link: "/goals" })),
   ];

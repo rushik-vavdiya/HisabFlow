@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router-dom";
 import dayjs from "dayjs";
-import { CalendarClock, ChevronLeft, ChevronRight, CreditCard, FileText, Receipt, Repeat } from "lucide-react";
+import { CalendarClock, ChevronLeft, ChevronRight, CreditCard, FileText, Handshake, Receipt, Repeat } from "lucide-react";
 
 import { Badge, Button, Card, EmptyState, IconButton, IconTile, Money, PageHeader, StatCard } from "../../components/common/ui.jsx";
 import { fetchCalendar } from "../../features/planning/planningSlice.js";
@@ -15,6 +15,7 @@ const KINDS = {
   invoice: { icon: FileText, dot: "bg-emerald-500" },
   recurring: { icon: Repeat, dot: "bg-sky-500" },
   card: { icon: CreditCard, dot: "bg-rose-500" },
+  lending: { icon: Handshake, dot: "bg-violet-500" },
 };
 
 export const CalendarPage = () => {
@@ -37,7 +38,7 @@ export const CalendarPage = () => {
 
   return (
     <>
-      <PageHeader title="Calendar" subtitle="Bills, EMIs, invoices and recurring items on one timeline">
+      <PageHeader title="Calendar" subtitle="Bills, EMIs, invoices, lending and recurring items on one timeline">
         <div className="flex items-center gap-1 rounded-xl border border-stone-200 bg-surface p-1">
           <IconButton icon={ChevronLeft} label="Previous month" onClick={() => setMonth(shiftMonth(month, -1))} />
           <span className="w-32 text-center text-sm font-semibold text-stone-900">{start.format("MMMM YYYY")}</span>
@@ -55,7 +56,7 @@ export const CalendarPage = () => {
       <div className="grid gap-6 xl:grid-cols-[1fr_340px]">
         <Card>
           <div className="mb-3 flex flex-wrap gap-4 text-xs text-stone-500">
-            {Object.entries(KINDS).map(([kind, k]) => <span key={kind} className="inline-flex items-center gap-1.5"><span className={`size-2 rounded-full ${k.dot}`} />{kind === "emi" ? "EMI" : label(kind)}</span>)}
+            {Object.entries(KINDS).map(([kind, k]) => <span key={kind} className="inline-flex items-center gap-1.5"><span className={`size-2 rounded-full ${k.dot}`} />{kind === "emi" ? "EMI" : kind === "lending" ? "Lend & borrow" : label(kind)}</span>)}
           </div>
           <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold uppercase tracking-wider text-stone-400 sm:gap-1.5">
             {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => <div key={d} className="py-2">{d}</div>)}
@@ -87,7 +88,7 @@ export const CalendarPage = () => {
                     <IconTile icon={KINDS[e.kind].icon} tone={e.direction === "in" ? "income" : "neutral"} />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-medium text-stone-900">{e.name}</p>
-                      <p className="text-xs text-stone-500">{e.kind === "emi" ? "EMI" : label(e.kind)}</p>
+                      <p className="text-xs text-stone-500">{e.kind === "emi" ? "EMI" : e.kind === "lending" ? "Lend & borrow" : label(e.kind)}</p>
                     </div>
                     <div className="text-right">
                       <Money value={e.amount} tone={e.direction === "in" ? "income" : "expense"} className="block text-sm font-semibold" />

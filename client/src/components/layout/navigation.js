@@ -1,4 +1,4 @@
-import { ArrowLeftRight, BarChart3, BookUser, Calculator, CalendarClock, CalendarDays, CreditCard, FileText, HandCoins, Landmark, LayoutDashboard, Lightbulb, PiggyBank, Receipt, Repeat, Settings, Shield, Sparkles, Target, TrendingDown, TrendingUp, Users } from "lucide-react";
+import { ArrowLeftRight, BarChart3, BookUser, Calculator, CalendarClock, CalendarDays, CreditCard, FileText, HandCoins, Handshake, Landmark, LayoutDashboard, Lightbulb, PiggyBank, Receipt, Repeat, Settings, Shield, Sparkles, Target, TrendingDown, TrendingUp, Users } from "lucide-react";
 
 export const NAV_GROUPS = [
   { title: "Overview", items: [
@@ -17,6 +17,7 @@ export const NAV_GROUPS = [
     { to: "/bills", label: "Bills", icon: Receipt },
     { to: "/loans", label: "Loans", icon: HandCoins },
     { to: "/emi", label: "EMI", icon: CalendarClock },
+    { to: "/lending", label: "Lend & borrow", icon: Handshake },
     { to: "/recurring", label: "Recurring", icon: Repeat, feature: "recurring" },
   ] },
   { title: "Business", items: [

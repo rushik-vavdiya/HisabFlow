@@ -8,7 +8,7 @@ import { DataTable } from "../../components/tables/DataTable.jsx";
 import { inputClass } from "../../components/forms/Field.jsx";
 import { accountApi, fetchAccounts } from "../../features/accounts/accountSlice.js";
 import { runAction, useCan, useLoader, useDataChanged } from "../../hooks/useApp.js";
-import { formatDate, formatShortDate, label, toInputDate } from "../../utils/format.js";
+import { formatDate, formatShortDate, label, toInputDate, typeLabel } from "../../utils/format.js";
 import { dialog } from "../../app/page.jsx";
 
 const AccountForm = dialog(() => import("../../components/forms/AccountForms.jsx"), "AccountForm");
@@ -81,7 +81,7 @@ export const AccountDetailPage = () => {
         <DataTable rows={[...data.rows].reverse()} columns={[
           { key: "date", header: "Date", render: (r) => formatDate(r.date) },
           { key: "description", header: "Details", render: (r) => r.description || r.category },
-          { key: "type", header: "Type", render: (r) => <Badge status={r.type} /> },
+          { key: "type", header: "Type", render: (r) => <Badge status={r.type}>{typeLabel(r)}</Badge> },
           { key: "change", header: "Change", align: "right", render: (r) => <Money value={r.change} tone={r.change >= 0 ? "income" : "expense"} /> },
           { key: "runningBalance", header: "Balance", align: "right", render: (r) => <Money value={r.runningBalance} /> },
         ]} />

@@ -1,7 +1,7 @@
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { ArrowLeftRight, Check, ChevronDown, ChevronsUpDown, Eye, EyeOff, Lock, House, Landmark, LogOut, Menu, Moon, PanelLeftClose, PanelLeftOpen, Plus, Receipt, Search, Settings, Sun, TrendingDown, TrendingUp, X } from "lucide-react";
+import { ArrowLeftRight, Check, ChevronDown, ChevronsUpDown, Eye, EyeOff, Handshake, Lock, House, Landmark, LogOut, Menu, Moon, PanelLeftClose, PanelLeftOpen, Plus, Receipt, Search, Settings, Sun, TrendingDown, TrendingUp, X } from "lucide-react";
 
 import { ADMIN_ITEM, NAV_GROUPS } from "./navigation.js";
 import { NotificationBell } from "./NotificationBell.jsx";
@@ -23,6 +23,7 @@ const FormModal = dialog(() => import("../forms/FormFields.jsx"), "FormModal");
 const TransactionForm = dialog(() => import("../forms/TransactionForm.jsx"), "TransactionForm");
 const TransferForm = dialog(() => import("../forms/AccountForms.jsx"), "TransferForm");
 const BillForm = dialog(() => import("../../pages/bills/BillForms.jsx"), "BillForm");
+const LendingEntryForm = dialog(() => import("../../pages/lending/LendingForms.jsx"), "LendingEntryForm");
 
 export { Logo, LogoMark } from "./Logo.jsx";
 
@@ -115,6 +116,7 @@ export const AppLayout = () => {
       { label: "Add expense", icon: TrendingDown, run: () => setQuick("expense") },
       { label: "Transfer money", icon: ArrowLeftRight, run: () => setQuick("transfer") },
       { label: "Create bill", icon: Receipt, run: () => setQuick("bill") },
+      { label: "Lend or borrow", icon: Handshake, run: () => setQuick("lending") },
     ] : []),
     { label: "Toggle dark mode", icon: Moon, run: toggleTheme },
   ], [canRecord]);
@@ -210,7 +212,7 @@ export const AppLayout = () => {
           <div className="ml-auto flex items-center gap-2">
             {canRecord && (
               <Popover trigger={({ toggle }) => <Button icon={Plus} onClick={toggle} aria-label="Quick add" className="max-sm:hidden"><span>New</span></Button>}>
-                {(close) => actions.slice(0, 4).map((a) => <MenuItem key={a.label} icon={a.icon} onClick={() => { close(); a.run(); }}>{a.label}</MenuItem>)}
+                {(close) => actions.slice(0, 5).map((a) => <MenuItem key={a.label} icon={a.icon} onClick={() => { close(); a.run(); }}>{a.label}</MenuItem>)}
               </Popover>
             )}
             <IconButton icon={privacy ? EyeOff : Eye} label={privacy ? "Show amounts" : "Hide amounts"} className="max-sm:hidden" onClick={() => setPreference("privacy", !privacy)} />
@@ -255,6 +257,7 @@ export const AppLayout = () => {
       {(quick === "income" || quick === "expense") && <TransactionForm open type={quick} onClose={closeQuick} onSaved={closeQuick} />}
       {quick === "transfer" && <TransferForm onClose={closeQuick} onSaved={closeQuick} />}
       {quick === "bill" && <BillForm onClose={closeQuick} onSaved={closeQuick} />}
+      {quick === "lending" && <LendingEntryForm onClose={closeQuick} onSaved={closeQuick} />}
 
       {creating && <FormModal open={creating} title="New workspace" onClose={() => setCreating(false)} success="Workspace created"
         fields={[

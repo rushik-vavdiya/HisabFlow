@@ -1,7 +1,7 @@
 import { memo } from "react";
 import { DataTable } from "./DataTable.jsx";
 import { Badge, Money } from "../common/ui.jsx";
-import { formatDate, label } from "../../utils/format.js";
+import { formatDate, typeLabel } from "../../utils/format.js";
 
 export const toneFor = (t) => (t.classification === "income" ? "income" : t.classification === "expense" ? "expense" : "neutral");
 
@@ -16,7 +16,7 @@ const COLUMNS = [
       </p>
     </div>
   ) },
-  { key: "type", header: "Type", render: (t) => <Badge status={t.isReversal ? "cancelled" : t.type}>{t.isReversal ? "Reversal" : label(t.type)}</Badge> },
+  { key: "type", header: "Type", render: (t) => <Badge status={t.isReversal ? "cancelled" : t.type}>{t.isReversal ? "Reversal" : typeLabel(t)}</Badge> },
   { key: "account", header: "Account", render: (t) => <span className="text-stone-600">{t.account?.name}{t.toAccount && ` → ${t.toAccount.name}`}</span> },
   { key: "amount", header: "Amount", align: "right", render: (t) => <span className="font-medium">{t.direction === "in" ? "+" : "−"}<Money value={t.amount} tone={toneFor(t)} /></span> },
 ];

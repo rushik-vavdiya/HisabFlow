@@ -15,6 +15,7 @@ import subscriptionRoutes, { adminRoutes } from "./subscriptionRoutes.js";
 import { contactRoutes, goalRoutes, insightRoutes, invoiceRoutes, ruleRoutes } from "./planningRoutes.js";
 
 import publicRoutes from "./publicRoutes.js";
+import lendingRoutes from "./lendingRoutes.js";
 import { requireFeature } from "../middleware/feature.js";
 
 const router = Router();
@@ -32,6 +33,7 @@ router.use("/accounts", scoped, accountRoutes);
 router.use("/transactions", scoped, transactionRoutes);
 router.use("/bills", scoped, billRoutes);
 router.use("/loans", scoped, loanRoutes);
+router.use("/lending", scoped, lendingRoutes);
 router.use("/emi", scoped, emiRoutes);
 router.use("/credit-cards", scoped, creditCardRoutes);
 router.use("/budgets", scoped, budgetRoutes);

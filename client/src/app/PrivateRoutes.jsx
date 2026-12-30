@@ -23,6 +23,8 @@ const LoanDetailPage = page(() => import("../pages/loans/LoanDetailPage.jsx"), "
 const LoanSchedulePage = page(() => import("../pages/loans/LoanSchedulePage.jsx"), "LoanSchedulePage");
 const EmiPage = page(() => import("../pages/emi/EmiPage.jsx"), "EmiPage");
 const EmiHistoryPage = page(() => import("../pages/emi/EmiPage.jsx"), "EmiHistoryPage");
+const LendingPage = page(() => import("../pages/lending/LendingPage.jsx"), "LendingPage");
+const LendingDetailPage = page(() => import("../pages/lending/LendingDetailPage.jsx"), "LendingDetailPage");
 const CreditCardsPage = page(() => import("../pages/creditCards/CreditCardsPage.jsx"), "CreditCardsPage");
 const BudgetsPage = page(() => import("../pages/budgets/BudgetsPage.jsx"), "BudgetsPage");
 const ReportsPage = page(() => import("../pages/reports/ReportsPage.jsx"), "ReportsPage");
@@ -40,7 +42,7 @@ const InvoiceDetailPage = page(() => import("../pages/business/InvoicesPage.jsx"
 const ContactsPage = page(() => import("../pages/business/ContactsPage.jsx"), "ContactsPage");
 
 // The menu's pages, fetched one at a time once the first page has settled, so later clicks are instant
-const MENU_PAGES = [DashboardPage, TransactionsPage, AccountsPage, CreditCardsPage, BillsPage, LoansPage, EmiPage, RecurringPage,
+const MENU_PAGES = [DashboardPage, TransactionsPage, AccountsPage, CreditCardsPage, BillsPage, LoansPage, LendingPage, EmiPage, RecurringPage,
   BudgetsPage, CalendarPage, InsightsPage, GoalsPage, ReportsPage, CalculatorsPage, InvoicesPage, ContactsPage, TeamPage,
   SubscriptionPage, SettingsPage];
 
@@ -86,6 +88,8 @@ export const PrivateRoutes = () => {
               <Route path="/emi" element={<EmiPage key="emi" />} />
               <Route path="/emi/upcoming" element={<EmiPage key="upcoming" upcomingOnly />} />
               <Route path="/emi/history" element={<EmiHistoryPage />} />
+              <Route path="/lending" element={<LendingPage />} />
+              <Route path="/lending/:id" element={<LendingDetailPage />} />
               <Route path="/credit-cards" element={<CreditCardsPage />} />
               <Route path="/budgets" element={<BudgetsPage />} />
               <Route path="/calendar" element={<CalendarPage />} />
