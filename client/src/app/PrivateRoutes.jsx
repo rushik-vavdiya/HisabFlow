@@ -46,6 +46,8 @@ const MENU_PAGES = [DashboardPage, TransactionsPage, AccountsPage, CreditCardsPa
   BudgetsPage, CalendarPage, InsightsPage, GoalsPage, ReportsPage, CalculatorsPage, InvoicesPage, ContactsPage, TeamPage,
   SubscriptionPage, SettingsPage];
 
+export const preloadShell = () => Promise.all([AppLayout.preload(), DashboardPage.preload()]);
+
 const usePagePrefetch = () => {
   const signedIn = useSelector((state) => Boolean(state.auth.user));
   useEffect(() => {

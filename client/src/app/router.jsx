@@ -25,6 +25,12 @@ export const isPublicPath = (path) => path in PUBLIC_PAGES;
 // Fetches the code of the page at a path
 export const preloadPage = (path) => (PUBLIC_PAGES[path] || PrivateRoutes).preload();
 
+// Fetches everything the first screen after login is made of, so it opens without a loader for each part
+export const preloadApp = () => Promise.all([
+  PrivateRoutes.preload(),
+  import("./PrivateRoutes.jsx").then((module) => module.preloadShell()),
+]);
+
 export const AppRouter = () => (
   <Suspense fallback={<Spinner />}>
     <Routes>

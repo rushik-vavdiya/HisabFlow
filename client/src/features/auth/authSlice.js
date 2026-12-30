@@ -1,6 +1,7 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import { post, refreshSession, setAccessToken } from "../../services/api.js";
 import { syncPush } from "../../services/push.js";
+import { prefetchApp } from "../../services/prefetch.js";
 
 export const authApi = {
   register: (body) => post("/auth/register", body),
@@ -13,6 +14,7 @@ const startSession = async (url, body, rejectWithValue) => {
   try {
     const data = await post(url, body);
     setAccessToken(data.accessToken);
+    prefetchApp("/dashboard");
     syncPush();
     return data.user;
   } catch (error) {

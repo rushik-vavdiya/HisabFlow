@@ -7,6 +7,7 @@ import { AppForm } from "../../components/forms/FormFields.jsx";
 import { authApi, login, verifyEmail } from "../../features/auth/authSlice.js";
 import { runAction } from "../../utils/runAction.js";
 import { whenIdle } from "../../app/page.jsx";
+import { preloadApp } from "../../app/router.jsx";
 
 const linkClass = "link";
 
@@ -17,15 +18,13 @@ export const LoginPage = () => {
 
   // Fetches the app behind the login page while the form is being filled in
   useEffect(() => {
-    const timer = whenIdle(() => {
-      import("../../app/PrivateRoutes.jsx").catch(() => {});
-      import("../../components/layout/AppLayout.jsx").catch(() => {});
-    });
+    const timer = whenIdle(() => preloadApp().catch(() => {}));
     return () => clearTimeout(timer);
   }, []);
 
   const handleLogin = async (body) => {
-    import("../dashboard/DashboardPage.jsx").catch(() => {});
+    // A failed download is retried by the page itself
+    await preloadApp().catch(() => {});
     const result = await dispatch(login(body));
     if (result.error) {
       if (result.payload?.code === "EMAIL_NOT_VERIFIED") navigate("/verify-email", { state: { ...location.state, email: body.email } });
