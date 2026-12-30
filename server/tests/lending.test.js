@@ -85,3 +85,38 @@ test("a retried entry is saved once, and other workspaces cannot see it", async 
   await other.post("/lending/entries", { party: first.id, kind: "got", amount: 1, date: todayKey }).expect(404);
   assert.equal((await other.ok(other.get("/lending"))).items.length, 0);
 });
+
+test("a due date texts the person once, without any product name", async () => {
+  const { sendDueSms } = await import("../services/lendingSmsService.js");
+  const sent = [];
+  let status = 500;
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (url, options) => {
+    sent.push({ url, body: JSON.parse(options.body) });
+    return { ok: status < 300, status };
+  };
+  try {
+    const party = await api.ok(api.post("/lending/entries", { name: "Farhan", phone: "90000 00009", kind: "gave", amount: rupees(250), date: todayKey, dueDate: todayKey, smsReminder: true }));
+    await sendDueSms({ hour: 3 });
+    assert.equal(sent.length, 0, "nothing is sent at night");
+
+    await sendDueSms({ hour: 10 });
+    status = 202;
+    await sendDueSms({ hour: 11 });
+    await sendDueSms({ hour: 12 });
+    assert.equal(sent.length, 2, "a failure is retried, a success is not repeated");
+    assert.equal(sent[0].body.id, sent[1].body.id);
+    assert.deepEqual(sent[1].body.phoneNumbers, ["+919000000009"]);
+    assert.match(sent[1].body.textMessage.text, /Test User: Rs 250 is pending/);
+    assert.doesNotMatch(sent[1].body.textMessage.text, /hisab/i);
+    assert.ok((await api.ok(api.get(`/lending/${party.id}`))).smsSentAt);
+    await api.post(`/lending/${party.id}/sms`).expect(429);
+
+    const theirs = await other.ok(other.post("/lending/entries", { name: "Zed", phone: "9000000008", kind: "gave", amount: rupees(10), date: todayKey, dueDate: todayKey, smsReminder: true }));
+    await other.post(`/lending/${theirs.id}/sms`).expect(403);
+    await sendDueSms({ hour: 10 });
+    assert.equal(sent.length, 2, "other accounts cannot use the gateway");
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});

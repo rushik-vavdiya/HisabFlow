@@ -8,6 +8,7 @@ import { Installment } from "../models/Loan.js";
 import { Invoice } from "../models/Planning.js";
 import { Party } from "../models/Lending.js";
 import { remindParty } from "../services/lendingService.js";
+import { sendDueSms } from "../services/lendingSmsService.js";
 import { addDays, dayKey, today } from "../utils/dates.js";
 import { formatMoney } from "../utils/money.js";
 import { runDueRecurring } from "../services/recurringService.js";
@@ -73,7 +74,7 @@ export const sendReminders = async (filter = {}) => {
 
 // One pass of all scheduled maintenance
 export const runJobs = async () => {
-  const steps = [["overdue", () => refreshOverdue()], ["recurring", () => runDueRecurring()], ["reminders", () => sendReminders()], ["renewals", processRenewals]];
+  const steps = [["overdue", () => refreshOverdue()], ["recurring", () => runDueRecurring()], ["reminders", () => sendReminders()], ["sms", () => sendDueSms()], ["renewals", processRenewals]];
   for (const [name, step] of steps) {
     try {
       await step();

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { ArrowDownLeft, ArrowUpRight, BellOff, BellRing, Check, Copy, MessageCircle } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, BellOff, BellRing, Check, Copy, MessageCircle, Send } from "lucide-react";
 
 import { Button, Card, EmptyState, IconTile, Money, PageHeader, Spinner } from "../../components/common/ui.jsx";
 import { confirmAction } from "../../components/common/Modal.jsx";
@@ -77,6 +77,12 @@ export const LendingDetailPage = () => {
                   {party.dueDate && <Button size="sm" variant="ghost" icon={BellOff} onClick={async () => { await runAction(() => lendingApi.update(id, { dueDate: "" }), "Reminder removed"); reload(); }}>Remove</Button>}
                 </div>
               )}
+              {collect && party.smsAvailable && (
+                <p className={`mt-3 text-xs ${party.smsError ? "text-red-700" : "text-stone-500"}`}>
+                  {party.smsError || (!party.smsReminder ? "No automatic SMS. Change the date to turn it on." : !party.phone ? "Add their mobile number to send the SMS." : "They also get an SMS on this date.")}
+                  {party.smsSentAt && ` Last SMS ${formatDate(party.smsSentAt)}.`}
+                </p>
+              )}
               {collect && (
                 <div className="mt-4 border-t border-stone-100 pt-4">
                   <p className="mb-2 text-xs text-stone-500">Send {party.name} a message</p>
@@ -84,6 +90,12 @@ export const LendingDetailPage = () => {
                     <a href={whatsappLink(party)} target="_blank" rel="noreferrer" className="inline-flex h-7 items-center gap-1.5 rounded-full bg-brand-600 px-3 text-xs font-medium text-white hover:bg-brand-500">
                       <MessageCircle className="size-3.5" /> WhatsApp
                     </a>
+                    {party.smsAvailable && party.phone && can("record") && (
+                      <Button size="sm" variant="secondary" icon={Send} onClick={async () => {
+                        if (await confirmAction(`Send an SMS to ${party.name} now?`, { confirmLabel: "Send SMS", variant: "primary" })) await runAction(() => lendingApi.sendSms(id), "SMS passed to your phone");
+                        reload();
+                      }}>Send SMS now</Button>
+                    )}
                     <Button size="sm" variant="secondary" icon={Copy} onClick={() => copyReminder(party)}>Copy message</Button>
                   </div>
                 </div>

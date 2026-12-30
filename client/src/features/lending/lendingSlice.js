@@ -7,6 +7,7 @@ export const lendingApi = {
   addEntry: (body) => post("/lending/entries", body),
   update: (id, body) => patch(`/lending/${id}`, body),
   remove: (id) => del(`/lending/${id}`),
+  sendSms: (id) => post(`/lending/${id}/sms`),
   undo: (id, entryId) => post(`/lending/${id}/entries/${entryId}/undo`),
 };
 

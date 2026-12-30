@@ -20,6 +20,7 @@ export const updatePartySchema = z.object({
   notes: text(500).optional(),
   // An empty string removes the reminder
   dueDate: z.union([z.literal(""), dateField]).optional(),
+  smsReminder: z.boolean().optional(),
 });
 
 export const entrySchema = z
@@ -31,6 +32,7 @@ export const entrySchema = z
     amount,
     date: dateField,
     dueDate: optionalDate,
+    smsReminder: z.boolean().optional(),
     account: optionalId,
     note: text(200).default(""),
   })
