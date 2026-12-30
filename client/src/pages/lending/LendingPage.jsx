@@ -27,7 +27,7 @@ const SIDE = {
   settled: { text: "Settled", tone: "neutral" },
 };
 
-const PersonRow = ({ person, canRecord, onSettle }) => {
+const PersonRow = ({ person, canRecord, sender, onSettle }) => {
   const side = SIDE[person.status];
   return (
     <li className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3.5">
@@ -47,7 +47,7 @@ const PersonRow = ({ person, canRecord, onSettle }) => {
       {/* Takes its own line on phones so the buttons stay easy to tap */}
       <div className="flex w-full justify-end gap-2 sm:w-52">
         {person.status === "receive" && (
-          <a href={whatsappLink(person)} target="_blank" rel="noreferrer"
+          <a href={whatsappLink(person, sender)} target="_blank" rel="noreferrer"
             className="inline-flex h-7 items-center gap-1.5 rounded-full border border-stone-200 bg-surface px-3 text-xs font-medium text-stone-800 hover:bg-stone-50">
             <MessageCircle className="size-3.5" /> WhatsApp
           </a>
@@ -61,6 +61,7 @@ const PersonRow = ({ person, canRecord, onSettle }) => {
 export const LendingPage = () => {
   const dispatch = useDispatch();
   const can = useCan();
+  const sender = useSelector((state) => state.auth.user?.name);
   const list = useSelector((state) => state.lending.list);
   const error = useSelector((state) => state.lending.error);
   const [view, setView] = useState("all");
@@ -98,7 +99,7 @@ export const LendingPage = () => {
           </EmptyState>
         ) : (
           <ul className="mt-2 divide-y divide-stone-100">
-            {list.items.map((person) => <PersonRow key={person.id} person={person} canRecord={can("record")}
+            {list.items.map((person) => <PersonRow key={person.id} person={person} canRecord={can("record")} sender={sender}
               onSettle={(p) => setEntry({ party: p, kind: p.balance > 0 ? "got" : "gave", settle: true })} />)}
           </ul>
         )}

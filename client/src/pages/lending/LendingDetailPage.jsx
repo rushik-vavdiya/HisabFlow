@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { useSelector } from "react-redux";
 import { ArrowDownLeft, ArrowUpRight, BellOff, BellRing, Check, Copy, MessageCircle } from "lucide-react";
 
 import { Button, Card, EmptyState, IconTile, Money, PageHeader, Spinner } from "../../components/common/ui.jsx";
@@ -18,6 +19,7 @@ export const LendingDetailPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const can = useCan();
+  const sender = useSelector((state) => state.auth.user?.name);
   const [modal, setModal] = useState(null);
   const { data: party, error, reload } = useLoader(() => lendingApi.get(id), [id]);
   useDataChanged(reload);
@@ -81,10 +83,10 @@ export const LendingDetailPage = () => {
                 <div className="mt-4 border-t border-stone-100 pt-4">
                   <p className="mb-2 text-xs text-stone-500">Send {party.name} a message</p>
                   <div className="flex flex-wrap gap-2">
-                    <a href={whatsappLink(party)} target="_blank" rel="noreferrer" className="inline-flex h-7 items-center gap-1.5 rounded-full bg-brand-600 px-3 text-xs font-medium text-white hover:bg-brand-500">
+                    <a href={whatsappLink(party, sender)} target="_blank" rel="noreferrer" className="inline-flex h-7 items-center gap-1.5 rounded-full bg-brand-600 px-3 text-xs font-medium text-white hover:bg-brand-500">
                       <MessageCircle className="size-3.5" /> WhatsApp
                     </a>
-                    <Button size="sm" variant="secondary" icon={Copy} onClick={() => copyReminder(party)}>Copy message</Button>
+                    <Button size="sm" variant="secondary" icon={Copy} onClick={() => copyReminder(party, sender)}>Copy message</Button>
                   </div>
                 </div>
               )}
