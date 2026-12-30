@@ -1,3 +1,4 @@
+import { checkBalance } from "./balanceAlertService.js";
 import { Workspace } from "../models/Workspace.js";
 import { Category } from "../models/Transaction.js";
 import { User } from "../models/User.js";
@@ -22,6 +23,7 @@ export const presentWorkspace = (workspace, userId) => {
     type: workspace.type,
     currency: workspace.currency,
     reminderDays: workspace.reminderDays,
+    balanceAlertStep: workspace.balanceAlertStep,
     isActive: workspace.isActive,
     role,
     permissions: permissionsFor(role),
@@ -57,7 +59,10 @@ export const ensureDefaultWorkspace = async (user) => {
 
 export const updateWorkspace = async (ctx, data) => {
   Object.assign(ctx.workspace, data);
+  // A new step is measured from the balance as it is now
+  if (data.balanceAlertStep !== undefined) ctx.workspace.balanceAlertMark = undefined;
   await ctx.workspace.save();
+  if (data.balanceAlertStep !== undefined) await checkBalance(ctx.workspaceId);
   await audit(ctx, "workspace.updated", "Workspace", ctx.workspaceId, data);
   return presentWorkspace(ctx.workspace, ctx.userId);
 };

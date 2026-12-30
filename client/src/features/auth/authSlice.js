@@ -1,5 +1,6 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import { post, refreshSession, setAccessToken } from "../../services/api.js";
+import { syncPush } from "../../services/push.js";
 
 export const authApi = {
   register: (body) => post("/auth/register", body),
@@ -12,6 +13,7 @@ const startSession = async (url, body, rejectWithValue) => {
   try {
     const data = await post(url, body);
     setAccessToken(data.accessToken);
+    syncPush();
     return data.user;
   } catch (error) {
     return rejectWithValue({ message: error.response?.data?.message || "Cannot reach the server", code: error.response?.data?.code });

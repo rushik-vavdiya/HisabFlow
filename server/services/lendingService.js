@@ -65,13 +65,14 @@ export const getParty = async (ctx, id) => {
 // Raises the reminder once the date is inside the workspace's notice period
 export const remindParty = async (workspace, party) => {
   if (!party.dueDate || party.balance === 0 || party.dueDate > addDays(today(), workspace.reminderDays)) return;
-  const overdue = party.dueDate < today();
+  // Three reminders at most: ahead of the date, on the day, and once it has passed
+  const stage = party.dueDate < today() ? "overdue" : dayKey(party.dueDate) === dayKey(today()) ? "today" : "soon";
   const collect = party.balance > 0;
   await notify(workspace._id, {
     type: "lending", email: true, link: `/lending/${party._id}`,
     title: collect ? `Collect money from ${party.name}` : `Pay ${party.name}`,
-    message: `${formatMoney(Math.abs(party.balance))} ${overdue ? "was" : "is"} due on ${dayKey(party.dueDate)}.`,
-    dedupeKey: `lending:${party._id}:${dayKey(party.dueDate)}:${overdue ? "overdue" : "soon"}`,
+    message: `${formatMoney(Math.abs(party.balance))} ${stage === "overdue" ? "was" : "is"} due ${stage === "today" ? "today" : `on ${dayKey(party.dueDate)}`}.`,
+    dedupeKey: `lending:${party._id}:${dayKey(party.dueDate)}:${stage}`,
   });
 };
 

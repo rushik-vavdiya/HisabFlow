@@ -15,6 +15,7 @@ import { refreshOverdue, OPEN_STATUSES } from "../services/loanService.js";
 import { notify } from "../services/notificationService.js";
 import { billingCycle } from "../services/creditCardService.js";
 import { processRenewals } from "../services/subscriptionService.js";
+import { checkBalance } from "../services/balanceAlertService.js";
 
 // Sends reminders for upcoming and overdue bills, EMIs, card dues and money lent or borrowed
 export const sendReminders = async (filter = {}) => {
@@ -71,9 +72,15 @@ export const sendReminders = async (filter = {}) => {
   }
 };
 
+// Catches balance drops made by the jobs themselves, such as recurring expenses
+const checkBalances = async () => {
+  const workspaces = await Workspace.find({ isActive: true, balanceAlertStep: { $ne: 0 } }).select("_id");
+  for (const workspace of workspaces) await checkBalance(workspace._id);
+};
+
 // One pass of all scheduled maintenance
 export const runJobs = async () => {
-  const steps = [["overdue", () => refreshOverdue()], ["recurring", () => runDueRecurring()], ["reminders", () => sendReminders()], ["renewals", processRenewals]];
+  const steps = [["overdue", () => refreshOverdue()], ["recurring", () => runDueRecurring()], ["reminders", () => sendReminders()], ["renewals", processRenewals], ["balances", checkBalances]];
   for (const [name, step] of steps) {
     try {
       await step();

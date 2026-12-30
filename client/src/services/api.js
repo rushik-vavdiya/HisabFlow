@@ -163,7 +163,7 @@ export const get = (url, params) => {
   return request.then(clone);
 };
 // After a save, whatever is on screen reloads. Signing in, reading a notification and uploading a file change no figures.
-const QUIET = /^\/(auth|public|notifications)\/|\/attachments$/;
+const QUIET = /^\/(auth|public|notifications|push)\/|\/attachments$/;
 const write = (url, send) => unwrap(send).finally(clearApiCache).then((data) => {
   // After the caller's own steps, so a page it is leaving does not reload
   if (!QUIET.test(url)) setTimeout(() => window.dispatchEvent(new Event("hisabflow:changed")));

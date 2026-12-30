@@ -3,6 +3,7 @@ import { Workspace } from "../models/Workspace.js";
 import { sendMail, emailTemplate, escapeHtml } from "../config/mailer.js";
 import { logger } from "../config/logger.js";
 import { apiError } from "../utils/api.js";
+import { pushToWorkspace } from "./pushService.js";
 
 const emailOwner = async (workspaceId, title, message) => {
   const workspace = await Workspace.findById(workspaceId).populate("owner", "email emailNotifications isActive");
@@ -12,12 +13,14 @@ const emailOwner = async (workspaceId, title, message) => {
   }
 };
 
-// Creates a notification once per dedupeKey and emails the workspace owner
+// Creates a notification once per dedupeKey, pushes it to members' devices and emails the workspace owner
 export const notify = async (workspaceId, { type, title, message, link, dedupeKey, email = false }) => {
   try {
     const notification = await Notification.create({ workspace: workspaceId, type, title, message, link, dedupeKey });
     // Mail servers can take seconds, so a save that raised this does not wait for the email
     if (email) emailOwner(workspaceId, title, message).catch((error) => logger.warn(`Notification email failed: ${error.message}`));
+    pushToWorkspace(workspaceId, { title, body: message, url: link, tag: String(notification._id) })
+      .catch((error) => logger.warn(`Notification push failed: ${error.message}`));
     return notification;
   } catch (error) {
     if (error.code === 11000) return null;

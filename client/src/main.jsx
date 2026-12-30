@@ -6,6 +6,7 @@ import { store } from "./app/store.js";
 import { AppRouter, isPublicPath, preloadPage } from "./app/router.jsx";
 import { restoreSession } from "./features/auth/authSlice.js";
 import { prefetchApp } from "./services/prefetch.js";
+import { syncPush } from "./services/push.js";
 import "@fontsource-variable/plus-jakarta-sans";
 import "@fontsource-variable/geist";
 import "@fontsource-variable/geist-mono";
@@ -17,7 +18,9 @@ const path = window.location.pathname.replace(/(.)\/+$/, "$1");
 const isPublic = isPublicPath(path);
 
 store.dispatch(restoreSession()).then((result) => {
-  if (!isPublic && restoreSession.fulfilled.match(result)) prefetchApp(path);
+  if (!restoreSession.fulfilled.match(result)) return;
+  if (!isPublic) prefetchApp(path);
+  syncPush();
 });
 
 const render = () => createRoot(document.getElementById("root")).render(

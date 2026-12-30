@@ -27,6 +27,9 @@ const workspaceSchema = new mongoose.Schema(
     invitations: [invitationSchema],
     isActive: { type: Boolean, default: true },
     reminderDays: { type: Number, default: 3, min: 0, max: 30 },
+    // Paise. Alert each time the total balance falls by this much; 0 turns it off.
+    balanceAlertStep: { type: Number, default: 100000, min: 0 },
+    balanceAlertMark: Number,
   },
   { timestamps: true }
 );

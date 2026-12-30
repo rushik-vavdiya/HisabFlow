@@ -17,6 +17,7 @@ import { setAccessToken } from "../../services/api.js";
 import { runAction, useCan, useFeature, useLookups } from "../../hooks/useApp.js";
 import { FeatureNotice } from "../../components/layout/ProtectedRoute.jsx";
 import { formatDate, label, parseTags } from "../../utils/format.js";
+import { NotificationsTab } from "./NotificationsTab.jsx";
 
 const ProfileTab = () => {
   const dispatch = useDispatch();
@@ -217,6 +218,7 @@ export const SettingsPage = () => {
   const tabs = [
     ["profile", "Profile", ProfileTab, true],
     ["appearance", "Appearance", AppearanceTab, true],
+    ["notifications", "Notifications", NotificationsTab, true],
     ["sessions", "Security", SessionsTab, true],
     ["workspace", "Workspace", WorkspaceTab, can("workspace")],
     ["categories", "Categories", CategoriesTab, true],

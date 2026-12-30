@@ -16,6 +16,8 @@ import { contactRoutes, goalRoutes, insightRoutes, invoiceRoutes, ruleRoutes } f
 
 import publicRoutes from "./publicRoutes.js";
 import lendingRoutes from "./lendingRoutes.js";
+import pushRoutes from "./pushRoutes.js";
+import { watchBalance } from "../services/balanceAlertService.js";
 import { requireFeature } from "../middleware/feature.js";
 
 const router = Router();
@@ -26,9 +28,10 @@ router.use("/users", userRoutes);
 router.use("/workspaces", workspaceRoutes);
 router.use("/admin", adminRoutes);
 router.use("/public", publicRoutes);
+router.use("/push", pushRoutes);
 
 // Everything below is scoped to the selected workspace
-const scoped = [protect, requireWorkspace];
+const scoped = [protect, requireWorkspace, watchBalance];
 router.use("/accounts", scoped, accountRoutes);
 router.use("/transactions", scoped, transactionRoutes);
 router.use("/bills", scoped, billRoutes);

@@ -17,6 +17,8 @@ const envSchema = z.object({
   MAIL_HOST: z.string().default(""),
   MAIL_PORT: z.coerce.number().int().default(587),
   MAIL_FROM_EMAIL: z.string().default(""),
+  VAPID_PUBLIC_KEY: z.string().default(""),
+  VAPID_PRIVATE_KEY: z.string().default(""),
   MAIL_PASSWORD: z.string().default(""),
   MAIL_LOG_ONLY: z.stringbool().default(false),
   OTP_EXPIRES_MINUTES: z.coerce.number().int().min(1).max(60).default(10),
